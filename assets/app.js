@@ -7,27 +7,42 @@
   var won = function (n) { return n.toLocaleString('ko-KR') + '원'; };
   var byId = function (id) { for (var i = 0; i < P.length; i++) if (P[i].id === id) return P[i]; return null; };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var FOCUSABLE = 'a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])';
 
   /* ---------- 장바구니 저장 ---------- */
   var KEY = 'odok-cart';
   var memCart = {};
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return memCart; } }
   function save(c) { memCart = c; try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {} renderCart(); }
-  function add(id, q) { var c = load(); c[id] = (c[id] || 0) + (q || 1); save(c); }
+  function add(id, q) { var c = load(); c[id] = Math.min(99, (c[id] || 0) + (q || 1)); save(c); bump(); }
   function setQty(id, q) { var c = load(); if (q <= 0) delete c[id]; else c[id] = Math.min(q, 99); save(c); }
   function count() { var c = load(), n = 0; for (var k in c) if (byId(k)) n += c[k]; return n; }
+  function bump() {
+    $$('[data-cart-count]').forEach(function (el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); });
+  }
 
   /* ---------- 상품 카드 ---------- */
   function card(p) {
     var cat = CATS[p.cat] || { en: '' };
     return '<article class="card">' +
       '<a class="card-link" href="product.html?id=' + p.id + '">' +
-      '<div class="ph"' + (p.best ? ' style="background:#234235;color:#C9D4BF"' : '') + '>' + esc(p.name) + ' 사진</div>' +
+      '<div class="ph' + (p.best ? ' dark' : '') + '">' + esc(p.name) + ' 사진</div>' +
       '<div class="tags"><span>' + cat.en + '</span>' + (p.best ? '<span class="hl">대표 세트</span>' : '') + '</div>' +
       '<h3>' + esc(p.name) + '</h3><p>' + esc(p.desc) + '</p></a>' +
       '<div class="card-foot"><span class="price">' + won(p.price) + '</span>' +
-      '<button class="btn btn-dark btn-sm" data-add="' + p.id + '" aria-label="' + esc(p.name) + ' 장바구니에 담기">담기</button></div>' +
+      '<button type="button" class="btn btn-dark btn-sm" data-add="' + p.id + '" aria-label="' + esc(p.name) + ' 장바구니에 담기">담기</button></div>' +
       '</article>';
+  }
+
+  /* 담기 버튼: 잠깐 '담았어요 ✓'로 바뀌어 눌렸다는 걸 보여줌 */
+  function flashAdded(btn, label) {
+    if (!btn) return;
+    var orig = btn.getAttribute('data-label') || btn.textContent;
+    btn.setAttribute('data-label', orig);
+    btn.textContent = label || '담았어요 ✓';
+    btn.classList.add('is-added');
+    clearTimeout(btn._t);
+    btn._t = setTimeout(function () { btn.textContent = orig; btn.classList.remove('is-added'); }, 1600);
   }
 
   /* 홈: 추천 상품 */
@@ -36,29 +51,57 @@
     el.innerHTML = ids.map(byId).filter(Boolean).map(card).join('');
   });
 
-  /* 상품 목록 + 필터 */
+  /* ---------- 상품 목록: 분류 + 검색 + 정렬 ---------- */
   var shop = $('[data-shop]');
   if (shop) {
     var params = new URLSearchParams(location.search);
-    var current = CATS[params.get('cat')] ? params.get('cat') : 'all';
+    var state = {
+      cat: CATS[params.get('cat')] ? params.get('cat') : 'all',
+      q: params.get('q') || '',
+      sort: ['rec', 'low', 'high'].indexOf(params.get('sort')) > -1 ? params.get('sort') : 'rec'
+    };
     var chips = $$('.filters .chip');
-    var countEl = $('[data-result-count]');
-    var titleEl = $('[data-shop-title]');
-    function apply(cat) {
-      current = cat;
-      var list = cat === 'all' ? P : P.filter(function (p) { return p.cat === cat; });
-      shop.innerHTML = list.map(card).join('');
-      chips.forEach(function (c) { c.setAttribute('aria-pressed', String(c.getAttribute('data-cat') === cat)); });
-      if (countEl) countEl.textContent = (cat === 'all' ? '전체' : CATS[cat].name) + ' ' + list.length + '개';
-      if (titleEl) titleEl.textContent = cat === 'all' ? '전체 상품' : CATS[cat].name;
-      var url = cat === 'all' ? 'shop.html' : 'shop.html?cat=' + cat;
-      try { history.replaceState(null, '', url); } catch (e) {}
+    var search = $('[data-search]'), sortSel = $('[data-sort]'), resetBtn = $('[data-reset]');
+    var countEl = $('[data-result-count]'), titleEl = $('[data-shop-title]');
+    if (search) search.value = state.q;
+    if (sortSel) sortSel.value = state.sort;
+
+    function apply() {
+      var q = state.q.trim().toLowerCase();
+      var list = P.filter(function (p) {
+        if (state.cat !== 'all' && p.cat !== state.cat) return false;
+        if (!q) return true;
+        return (p.name + ' ' + p.desc + ' ' + (CATS[p.cat] || {}).name).toLowerCase().indexOf(q) > -1;
+      });
+      if (state.sort === 'low') list = list.slice().sort(function (a, b) { return a.price - b.price; });
+      else if (state.sort === 'high') list = list.slice().sort(function (a, b) { return b.price - a.price; });
+      else list = list.slice().sort(function (a, b) { return (b.best ? 1 : 0) - (a.best ? 1 : 0); });
+
+      shop.innerHTML = list.length ? list.map(card).join('') :
+        '<div class="no-result"><b>찾는 상품이 없어요</b><span style="color:var(--muted)">다른 이름으로 찾거나 조건을 지워 보세요.</span><button type="button" class="btn btn-dark btn-sm" data-reset-inline>조건 지우기</button></div>';
+      chips.forEach(function (c) { c.setAttribute('aria-pressed', String(c.getAttribute('data-cat') === state.cat)); });
+      var catName = state.cat === 'all' ? '전체' : CATS[state.cat].name;
+      if (countEl) countEl.textContent = catName + (q ? ' · "' + state.q.trim() + '" 검색' : '') + ' ' + list.length + '개';
+      if (titleEl) titleEl.textContent = state.cat === 'all' ? '전체 상품' : CATS[state.cat].name;
+      var dirty = state.cat !== 'all' || q || state.sort !== 'rec';
+      if (resetBtn) resetBtn.hidden = !dirty;
+      var u = new URLSearchParams();
+      if (state.cat !== 'all') u.set('cat', state.cat);
+      if (q) u.set('q', state.q.trim());
+      if (state.sort !== 'rec') u.set('sort', state.sort);
+      try { history.replaceState(null, '', 'shop.html' + (u.toString() ? '?' + u.toString() : '')); } catch (e) {}
     }
-    chips.forEach(function (c) { c.addEventListener('click', function () { apply(c.getAttribute('data-cat')); }); });
-    apply(current);
+    function reset() { state = { cat: 'all', q: '', sort: 'rec' }; if (search) search.value = ''; if (sortSel) sortSel.value = 'rec'; apply(); }
+    chips.forEach(function (c) { c.addEventListener('click', function () { state.cat = c.getAttribute('data-cat'); apply(); }); });
+    var tmr;
+    if (search) search.addEventListener('input', function () { clearTimeout(tmr); tmr = setTimeout(function () { state.q = search.value; apply(); }, 150); });
+    if (sortSel) sortSel.addEventListener('change', function () { state.sort = sortSel.value; apply(); });
+    if (resetBtn) resetBtn.addEventListener('click', reset);
+    shop.addEventListener('click', function (e) { if (e.target.closest('[data-reset-inline]')) reset(); });
+    apply();
   }
 
-  /* 상품 상세 */
+  /* ---------- 상품 상세 ---------- */
   var detail = $('[data-detail]');
   if (detail) {
     var id = new URLSearchParams(location.search).get('id');
@@ -70,24 +113,64 @@
     $('[data-crumb-cat]').innerHTML = '<a href="shop.html?cat=' + p.cat + '">' + cat.name + '</a>';
     $('[data-crumb-name]').textContent = p.name;
     var qty = 1;
+    var shots = ['대표 사진', '디테일 컷', '사용 컷', '패키지'];
     detail.innerHTML =
-      '<div class="detail-media"><div class="ph"' + (p.best ? ' style="background:#234235;color:#C9D4BF"' : '') + '>' + esc(p.name) + ' 대표 사진</div>' +
-      '<div class="thumbs"><div class="ph">사진 2</div><div class="ph">사진 3</div><div class="ph">사진 4</div><div class="ph">사용 컷</div></div></div>' +
+      '<div class="detail-media"><div class="ph main-ph' + (p.best ? ' dark' : '') + '" data-main aria-live="polite">' + esc(p.name) + ' · 대표 사진</div>' +
+      '<div class="thumbs" role="group" aria-label="사진 고르기">' + shots.map(function (s, i) {
+        return '<button type="button" class="thumb" data-shot="' + esc(s) + '" aria-pressed="' + (i === 0) + '">' + esc(s) + '</button>';
+      }).join('') + '</div></div>' +
       '<div class="detail-info">' +
       '<div class="tags"><span>' + cat.en + '</span>' + (p.best ? '<span class="hl">대표 세트</span>' : '') + '</div>' +
-      '<h1>' + esc(p.name) + '</h1><p style="margin:0;font-size:17px;color:#3A453D">' + esc(p.desc) + '</p>' +
+      '<h1>' + esc(p.name) + '</h1><p class="desc">' + esc(p.desc) + '</p>' +
       '<span class="price">' + won(p.price) + '</span>' +
       '<ul>' + p.points.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
-      '<div class="buy-row"><div class="qty" role="group" aria-label="수량"><button type="button" data-q="-1" aria-label="수량 빼기">−</button><output data-qty>1</output><button type="button" data-q="1" aria-label="수량 더하기">+</button></div>' +
-      '<button class="btn btn-dark" data-add-detail>장바구니 담기</button>' +
-      '<button class="btn btn-line" data-buy-now>바로 구매</button></div>' +
+      '<div class="buy-row" data-buy-row><div class="qty" role="group" aria-label="수량"><button type="button" data-q="-1" aria-label="수량 빼기" disabled>−</button><output data-qty aria-live="polite">1</output><button type="button" data-q="1" aria-label="수량 더하기">+</button></div>' +
+      '<button type="button" class="btn btn-dark" data-add-detail>장바구니 담기</button>' +
+      '<button type="button" class="btn btn-line" data-buy-now>바로 구매</button></div>' +
+      '<span class="line-total" data-line-total>합계 ' + won(p.price) + '</span>' +
       '<p class="ship-note" style="margin:0">' + shipText() + '</p>' +
       '</div>';
-    $$('[data-q]', detail).forEach(function (b) {
-      b.addEventListener('click', function () { qty = Math.max(1, Math.min(99, qty + Number(b.getAttribute('data-q')))); $('[data-qty]', detail).textContent = qty; });
+
+    var mainPh = $('[data-main]', detail);
+    $$('.thumb', detail).forEach(function (t) {
+      t.addEventListener('click', function () {
+        $$('.thumb', detail).forEach(function (x) { x.setAttribute('aria-pressed', String(x === t)); });
+        mainPh.textContent = p.name + ' · ' + t.getAttribute('data-shot');
+      });
     });
-    $('[data-add-detail]', detail).addEventListener('click', function () { add(p.id, qty); toast(p.name + ' ' + qty + '개, 장바구니에 담았어요'); });
+    function setQ(v) {
+      qty = Math.max(1, Math.min(99, v));
+      $('[data-qty]', detail).textContent = qty;
+      $('[data-q="-1"]', detail).disabled = qty <= 1;
+      $('[data-line-total]', detail).textContent = '합계 ' + won(p.price * qty);
+    }
+    $$('[data-q]', detail).forEach(function (b) {
+      b.addEventListener('click', function () { setQ(qty + Number(b.getAttribute('data-q'))); });
+    });
+    var addBtn = $('[data-add-detail]', detail);
+    addBtn.addEventListener('click', function () { add(p.id, qty); flashAdded(addBtn); toast(p.name + ' ' + qty + '개, 장바구니에 담았어요'); });
     $('[data-buy-now]', detail).addEventListener('click', function () { add(p.id, qty); openCart(); });
+
+    // 구매 버튼이 화면 밖으로 나가면 아래에 고정 구매 바
+    var bar = document.createElement('div');
+    bar.className = 'buy-bar';
+    bar.setAttribute('aria-hidden', 'true');
+    bar.innerHTML = '<div class="wrap"><div class="name"><b>' + esc(p.name) + '</b><span>' + won(p.price) + '</span></div>' +
+      '<button type="button" class="btn btn-dark btn-sm" data-bar-add tabindex="-1">장바구니 담기</button></div>';
+    document.body.appendChild(bar);
+    var barBtn = $('[data-bar-add]', bar);
+    barBtn.addEventListener('click', function () { add(p.id, qty); flashAdded(barBtn); toast(p.name + ' ' + qty + '개, 장바구니에 담았어요'); });
+    var buyRow = $('[data-buy-row]', detail);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (ents) {
+        var hidden = !ents[0].isIntersecting && ents[0].boundingClientRect.top < 0;
+        bar.classList.toggle('show', hidden);
+        bar.setAttribute('aria-hidden', String(!hidden));
+        barBtn.tabIndex = hidden ? 0 : -1;
+        document.body.classList.toggle('has-buy-bar', hidden);
+      }).observe(buyRow);
+    }
+
     var pair = $('[data-pair]');
     if (pair) pair.innerHTML = p.pair.map(byId).filter(Boolean).map(card).join('');
     var pager = $('[data-pager]');
@@ -99,56 +182,77 @@
   /* 다음 드롭 목록 */
   $$('[data-next]').forEach(function (el) {
     el.innerHTML = (window.ODOK_NEXT || []).map(function (n) {
-      return '<li><div class="ph">' + esc(n.name) + '</div><span class="label">' + n.cat + '</span><b>' + esc(n.name) + '</b><span style="font-size:14px;color:#4B564E">' + esc(n.desc) + '</span></li>';
+      return '<li><div class="ph">' + esc(n.name) + '</div><span class="label">' + n.cat + '</span><b>' + esc(n.name) + '</b><span style="font-size:15px;color:var(--text)">' + esc(n.desc) + '</span></li>';
     }).join('');
   });
 
-  /* ---------- 담기 버튼 (모든 페이지) ---------- */
+  /* ---------- 담기 버튼 (목록 카드) ---------- */
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-add]');
     if (!b) return;
     var p = byId(b.getAttribute('data-add'));
     if (!p) return;
     add(p.id, 1);
+    flashAdded(b);
     toast(p.name + ', 장바구니에 담았어요');
   });
 
+  /* ---------- 포커스 가두기 (서랍·메뉴) ---------- */
+  function trap(container, e) {
+    if (e.key !== 'Tab') return;
+    var f = $$(FOCUSABLE, container).filter(function (el) { return el.offsetParent !== null; });
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+
   /* ---------- 장바구니 서랍 ---------- */
   var drawer = $('#cart'), overlay = $('.overlay'), lastFocus = null;
-  function shipText() {
+  function shipText(total) {
     var f = window.ODOK_FREE_SHIP;
-    return f ? won(f) + ' 이상 무료배송' : '무료배송 기준은 곧 안내할게요';
+    if (!f) return '무료배송 기준은 곧 안내할게요';
+    if (typeof total === 'number' && total > 0) return total >= f ? '무료배송이에요' : won(f - total) + ' 더 담으면 무료배송';
+    return won(f) + ' 이상 무료배송';
   }
   function renderCart() {
     var n = count();
     $$('[data-cart-count]').forEach(function (el) { el.textContent = n; });
+    $$('[data-open-cart]').forEach(function (b) { b.setAttribute('aria-label', '장바구니 열기, ' + n + '개 담김'); });
     if (!drawer) return;
     var c = load(), body = $('.drawer-body', drawer), total = 0, html = '';
     for (var k in c) {
       var p = byId(k); if (!p) continue;
       total += p.price * c[k];
-      html += '<div class="line"><div class="ph">' + esc(p.name) + '</div><div class="line-info">' +
-        '<a href="product.html?id=' + p.id + '">' + esc(p.name) + '</a><small>' + won(p.price) + '</small>' +
-        '<div style="display:flex;align-items:center;gap:8px"><div class="qty" role="group" aria-label="' + esc(p.name) + ' 수량">' +
-        '<button type="button" data-line="' + p.id + '" data-d="-1" aria-label="수량 빼기">−</button><output>' + c[k] + '</output>' +
-        '<button type="button" data-line="' + p.id + '" data-d="1" aria-label="수량 더하기">+</button></div>' +
-        '<button type="button" class="remove" data-remove="' + p.id + '">삭제</button></div></div></div>';
+      html += '<div class="line"><div class="ph' + (p.best ? ' dark' : '') + '">' + esc(p.name) + '</div><div class="line-info">' +
+        '<a href="product.html?id=' + p.id + '">' + esc(p.name) + '</a><small>' + won(p.price) + ' · ' + c[k] + '개 = ' + won(p.price * c[k]) + '</small>' +
+        '<div class="line-ctrl"><div class="qty" role="group" aria-label="' + esc(p.name) + ' 수량">' +
+        '<button type="button" data-line="' + p.id + '" data-d="-1" aria-label="' + esc(p.name) + ' 수량 빼기">−</button><output>' + c[k] + '</output>' +
+        '<button type="button" data-line="' + p.id + '" data-d="1" aria-label="' + esc(p.name) + ' 수량 더하기">+</button></div>' +
+        '<button type="button" class="remove" data-remove="' + p.id + '" aria-label="' + esc(p.name) + ' 삭제">삭제</button></div></div></div>';
     }
-    body.innerHTML = html || '<div class="empty"><b style="color:#234235;font-size:18px">장바구니가 비어 있어요</b><a class="btn btn-dark btn-sm" href="shop.html">상품 보러 가기</a></div>';
+    body.innerHTML = html || '<div class="empty"><b>장바구니가 비어 있어요</b><span>마음에 드는 독서 도구를 담아 보세요.</span><a class="btn btn-dark btn-sm" href="shop.html">상품 보러 가기</a></div>';
     $('[data-total]', drawer).textContent = won(total);
-    $('[data-ship]', drawer).textContent = shipText();
+    $('[data-ship]', drawer).textContent = shipText(total);
+    var f = window.ODOK_FREE_SHIP, prog = $('[data-ship-progress]', drawer);
+    if (prog) {
+      prog.hidden = !f || total === 0;
+      if (f) $('[data-ship-bar]', drawer).style.width = Math.min(100, Math.round(total / f * 100)) + '%';
+    }
     $('[data-checkout]', drawer).disabled = total === 0;
   }
   function openCart() {
     if (!drawer) return;
+    closeMenu();
+    if (toastEl) toastEl.classList.remove('show');
     lastFocus = document.activeElement;
     drawer.classList.add('open'); overlay.classList.add('open');
     drawer.setAttribute('aria-hidden', 'false');
-    $('[data-close-cart]', drawer).focus();
     document.body.style.overflow = 'hidden';
+    setTimeout(function () { $('[data-close-cart]', drawer).focus(); }, 50);
   }
   function closeCart() {
-    if (!drawer) return;
+    if (!drawer || !drawer.classList.contains('open')) return;
     drawer.classList.remove('open'); overlay.classList.remove('open');
     drawer.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
@@ -158,15 +262,26 @@
   if (drawer) {
     $('[data-close-cart]', drawer).addEventListener('click', closeCart);
     overlay.addEventListener('click', closeCart);
+    drawer.addEventListener('keydown', function (e) { trap(drawer, e); });
     drawer.addEventListener('click', function (e) {
       var l = e.target.closest('[data-line]'), r = e.target.closest('[data-remove]');
       var c = load();
-      if (l) setQty(l.getAttribute('data-line'), (c[l.getAttribute('data-line')] || 0) + Number(l.getAttribute('data-d')));
-      if (r) setQty(r.getAttribute('data-remove'), 0);
+      if (l) {
+        var lid = l.getAttribute('data-line'), d = Number(l.getAttribute('data-d'));
+        setQty(lid, (c[lid] || 0) + d);
+        var again = $('[data-line="' + lid + '"][data-d="' + d + '"]', drawer);
+        (again || $('[data-close-cart]', drawer)).focus();
+      }
+      if (r) {
+        var p = byId(r.getAttribute('data-remove'));
+        setQty(r.getAttribute('data-remove'), 0);
+        $('[data-close-cart]', drawer).focus();
+        if (p) toast(p.name + '을(를) 뺐어요');
+      }
     });
     $('[data-checkout]', drawer).addEventListener('click', function () { toast('결제는 곧 연결돼요. 조금만 기다려 주세요'); });
   }
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeCart(); closeMenu(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeCart(); closeMenu(true); } });
 
   /* ---------- 토스트 ---------- */
   var toastEl = $('.toast'), toastTimer;
@@ -175,40 +290,67 @@
     $('[data-toast-msg]', toastEl).textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2800);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 3000);
   }
-  if (toastEl) $('[data-toast-cart]', toastEl).addEventListener('click', function () { toastEl.classList.remove('show'); openCart(); });
+  if (toastEl) {
+    $('[data-toast-cart]', toastEl).addEventListener('click', function () { toastEl.classList.remove('show'); openCart(); });
+    toastEl.addEventListener('mouseenter', function () { clearTimeout(toastTimer); });
+    toastEl.addEventListener('mouseleave', function () { toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1500); });
+  }
 
-  /* ---------- 헤더·메뉴·위로 ---------- */
-  var header = $('.header'), toTop = $('.to-top');
+  /* ---------- 헤더: 내리면 숨고, 올리면 나타남 ---------- */
+  var header = $('.header'), toTop = $('.to-top'), lastY = window.scrollY || 0, ticking = false;
   function onScroll() {
     var y = window.scrollY || 0;
-    if (header) header.classList.toggle('scrolled', y > 8);
+    if (header) {
+      header.classList.toggle('scrolled', y > 8);
+      var menuOpen = nav && nav.classList.contains('open');
+      var hide = y > 240 && y > lastY + 4 && !menuOpen;
+      var show = y < lastY - 4 || y <= 240;
+      if (hide) { header.classList.add('hide'); document.body.classList.add('header-hidden'); }
+      else if (show) { header.classList.remove('hide'); document.body.classList.remove('header-hidden'); }
+    }
     if (toTop) toTop.classList.toggle('show', y > 600);
+    lastY = y; ticking = false;
   }
-  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
-  if (toTop) toTop.addEventListener('click', function () { window.scrollTo({ top: 0 }); });
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  if (toTop) toTop.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    var skip = $('.skip'); if (skip) skip.focus({ preventScroll: true });
+  });
 
+  /* ---------- 모바일 메뉴 ---------- */
   var menuBtn = $('.menu-btn'), nav = $('.nav');
-  function closeMenu() { if (nav) { nav.classList.remove('open'); if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false'); } }
+  function closeMenu(returnFocus) {
+    if (!nav || !nav.classList.contains('open')) return;
+    nav.classList.remove('open');
+    if (menuBtn) { menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.setAttribute('aria-label', '메뉴 열기'); if (returnFocus) menuBtn.focus(); }
+  }
   if (menuBtn) menuBtn.addEventListener('click', function () {
     var open = !nav.classList.contains('open');
-    nav.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', String(open));
+    nav.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+    if (open) { var a = $('a', nav); if (a) a.focus(); }
   });
+  if (nav) nav.addEventListener('keydown', function (e) { if (nav.classList.contains('open')) trap(nav, e); });
   document.addEventListener('click', function (e) {
     if (nav && nav.classList.contains('open') && !e.target.closest('.nav') && !e.target.closest('.menu-btn')) closeMenu();
   });
+  window.addEventListener('resize', function () { if (window.innerWidth > 860) closeMenu(); });
 
   /* ---------- 알림 신청 폼 ---------- */
   $$('[data-signup]').forEach(function (f) {
+    var input = $('input', f), msg = $('.form-msg', f);
+    input.addEventListener('input', function () { input.removeAttribute('aria-invalid'); msg.textContent = ''; });
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      var input = $('input', f), msg = $('.form-msg', f);
-      if (!input.value || !input.checkValidity()) { msg.textContent = '이메일 주소를 다시 확인해 주세요.'; input.focus(); return; }
+      if (!input.value || !input.checkValidity()) { input.setAttribute('aria-invalid', 'true'); msg.textContent = '이메일 주소를 다시 확인해 주세요. 예: you@example.com'; input.focus(); return; }
       msg.textContent = '고마워요! 알림 신청은 곧 열려요. 그때 이 주소로 다시 신청해 주세요.';
       f.reset();
     });
   });
 
   renderCart();
+  onScroll();
 })();
