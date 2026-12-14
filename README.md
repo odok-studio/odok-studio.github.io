@@ -2,7 +2,7 @@
 
 책상 위에서 시작하는 하루 20분 독서. 독서·데스크테리어 굿즈 브랜드 '오독(午讀, 오후의 독서)'의 홈페이지입니다.
 
-사이트 주소: https://giantman1986-dolpung.github.io/odok/
+사이트 주소: https://odok-studio.github.io/
 
 ## 페이지
 
