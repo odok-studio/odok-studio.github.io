@@ -18,7 +18,9 @@ HEAD = """<!doctype html>
 <meta name="description" content="{desc}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/logo/favicon-32.png" sizes="32x32" type="image/png">
@@ -35,7 +37,7 @@ HEAD = """<!doctype html>
 <div class="notice">DROP 01 OPEN · 하루 20분 독서 루틴 · <a href="shop.html">상품 보러 가기</a></div>
 <header class="header">
 <div class="wrap">
-<a class="logo" href="index.html" aria-label="오후서재 홈"><img src="assets/logo/ohu-logo-compact.svg" alt="오후서재" width="682" height="220"></a>
+<a class="logo" href="index.html" aria-label="오후서재 홈"><img src="assets/logo/ohu-logo-compact.svg" alt="오후서재" width="678" height="220"></a>
 <nav class="nav" aria-label="주 메뉴">
 {nav}
 </nav>
@@ -98,7 +100,7 @@ SIGNUP = """<section class="section"><div class="wrap"><div class="signup">
 </form>
 </div></div></section>"""
 
-RING = """<div class="badge-ring" aria-hidden="true"><svg width="132" height="132" viewBox="0 0 132 132"><defs><path id="ring" d="M66,66 m-48,0 a48,48 0 1,1 96,0 a48,48 0 1,1 -96,0"/></defs><text fill="#E9D48B" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700" letter-spacing="2.6"><textPath href="#ring">READ · MARK · NOTE · READ · MARK · NOTE ·</textPath></text><text x="66" y="72" text-anchor="middle" fill="#E9D48B" font-family="Space Grotesk, sans-serif" font-size="18" font-weight="700">01</text></svg></div>"""
+RING = """<div class="badge-ring" aria-hidden="true"><svg width="132" height="132" viewBox="0 0 132 132"><defs><path id="ring" d="M66,66 m-48,0 a48,48 0 1,1 96,0 a48,48 0 1,1 -96,0"/></defs><text fill="#E9D48B" font-family="Bricolage Grotesque, sans-serif" font-size="12" font-weight="700" letter-spacing="2.6"><textPath href="#ring">READ · MARK · NOTE · READ · MARK · NOTE ·</textPath></text><text x="66" y="72" text-anchor="middle" fill="#E9D48B" font-family="Bricolage Grotesque, sans-serif" font-size="18" font-weight="700">01</text></svg></div>"""
 
 PAGES = {
 "index.html": dict(
@@ -108,9 +110,9 @@ body=f"""
 <div class="wrap">
 <section class="hero">
 <div class="hero-copy">
-<span class="label" style="color:#2B2B2B">(01) READING OBJECTS · DROP 01</span>
+<span class="label" style="color:#2B2B2B">Reading objects — Drop 01</span>
 <h1>책상 위에서<br>시작하는 독서</h1>
-<div class="big-num"><span aria-hidden="true">20MIN</span><span>하루<br>딱 이만큼</span></div>
+<div class="big-num"><span>20 minutes</span><span>하루 딱 이만큼</span></div>
 <p>밝은 오크와 버터색 캔버스로 만든 독서 도구. 펼쳐 두고, 표시하고, 한 줄 남기는 루틴을 책상 위에 세팅합니다.</p>
 <div class="hero-actions"><a class="btn btn-dark" href="shop.html">상품 보러 가기 →</a><a class="btn btn-light" href="about.html">브랜드 이야기</a></div>
 </div>
