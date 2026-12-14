@@ -30,7 +30,7 @@ HEAD = """<!doctype html>
 <meta property="og:site_name" content="오독">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
-<meta property="og:image" content="https://giantman1986-dolpung.github.io/ohu-seojae/assets/logo/og-image.png">
+<meta property="og:image" content="https://giantman1986-dolpung.github.io/odok/assets/logo/og-image.png">
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
