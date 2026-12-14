@@ -35,6 +35,7 @@
 | `odok-logo-white.svg` / `.png` | 딥 그린 바탕용 |
 | `odok-logo-on-sage.svg` | 세이지 바탕용 (해가 오프화이트) |
 | `odok-logo-compact.svg` | 헤더처럼 작은 자리 (odok + 오독) |
+| `odok-hangul.svg` / `.png` | 한글 로고만 (오독) |
 | `odok-stacked.svg` / `.png` | 세로형 |
 | `odok-wordmark.svg` | odok만 · 굿즈 각인 |
 | `odok-icon.svg`, `icon-512.png`, `icon-192.png` | SNS 프로필 · 앱 아이콘 |
@@ -47,7 +48,7 @@
 
 - 한글: Pretendard (본문 400, 제목 900)
 - 영문·숫자: Bricolage Grotesque (800)
-- 로고: o는 원(해), d·o·k는 직접 그린 각진 글자(글자마다 바깥 모서리 하나만 살짝 둥글게), 오독 = Pretendard 900
+- 로고: 영문 odok과 한글 오독 모두 직접 그린 각진 글자 (글자마다 바깥 모서리 하나만 살짝 둥글게). o는 동그란 해, 오의 ㅇ은 안을 세이지로 채운 동그라미
 
 ## 컬러 (G2 · 딥 그린 톤온톤)
 

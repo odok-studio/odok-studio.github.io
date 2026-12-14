@@ -37,7 +37,7 @@ HEAD = """<!doctype html>
 <div class="notice">DROP 01 OPEN · 하루 20분 독서 루틴 · <a href="shop.html">상품 보러 가기</a></div>
 <header class="header">
 <div class="wrap">
-<a class="logo" href="index.html" aria-label="오독 홈"><img src="assets/logo/odok-logo-compact.svg" alt="오독" width="694" height="220"></a>
+<a class="logo" href="index.html" aria-label="오독 홈"><img src="assets/logo/odok-logo-compact.svg" alt="오독" width="742" height="220"></a>
 <nav class="nav" aria-label="주 메뉴">
 {nav}
 </nav>
@@ -55,7 +55,7 @@ FOOT = """</main>
 <div class="wrap">
 <div class="foot-top">
 <div style="display:flex;flex-direction:column;gap:8px">
-<img src="assets/logo/odok-logo-compact-white.svg" alt="오독" width="694" height="220" style="height:48px;width:auto;margin-left:-5px">
+<img src="assets/logo/odok-logo-compact-white.svg" alt="오독" width="742" height="220" style="height:48px;width:auto;margin-left:-5px">
 <span style="font-size:14px">책상 위에서 시작하는 하루 20분 독서</span>
 </div>
 <div class="foot-cols">
