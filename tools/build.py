@@ -1,4 +1,4 @@
-"""오후서재 사이트 빌드: 공통 헤더·푸터를 붙여 루트에 HTML 페이지를 만듭니다.
+"""오독 사이트 빌드: 공통 헤더·푸터를 붙여 루트에 HTML 페이지를 만듭니다.
 
 사용법: python3 tools/build.py
 페이지 본문은 아래 PAGES에서 고치고, 상품 정보는 assets/products.js에서 고치세요.
@@ -27,7 +27,7 @@ HEAD = """<!doctype html>
 <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
 <meta name="theme-color" content="#234235">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="오후서재">
+<meta property="og:site_name" content="오독">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:image" content="https://giantman1986-dolpung.github.io/ohu-seojae/assets/logo/og-image.png">
@@ -37,7 +37,7 @@ HEAD = """<!doctype html>
 <div class="notice">DROP 01 OPEN · 하루 20분 독서 루틴 · <a href="shop.html">상품 보러 가기</a></div>
 <header class="header">
 <div class="wrap">
-<a class="logo" href="index.html" aria-label="오후서재 홈"><img src="assets/logo/ohu-logo-compact.svg" alt="오후서재" width="678" height="220"></a>
+<a class="logo" href="index.html" aria-label="오독 홈"><img src="assets/logo/odok-logo-compact.svg" alt="오독" width="694" height="220"></a>
 <nav class="nav" aria-label="주 메뉴">
 {nav}
 </nav>
@@ -55,7 +55,7 @@ FOOT = """</main>
 <div class="wrap">
 <div class="foot-top">
 <div style="display:flex;flex-direction:column;gap:8px">
-<img src="assets/logo/ohu-logo-white.svg" alt="오후서재" width="673" height="256" style="height:56px;width:auto">
+<img src="assets/logo/odok-logo-compact-white.svg" alt="오독" width="694" height="220" style="height:48px;width:auto;margin-left:-5px">
 <span style="font-size:14px">책상 위에서 시작하는 하루 20분 독서</span>
 </div>
 <div class="foot-cols">
@@ -104,8 +104,8 @@ RING = """<div class="badge-ring" aria-hidden="true"><svg width="132" height="13
 
 PAGES = {
 "index.html": dict(
-title="오후서재 | 책상 위에서 시작하는 하루 20분 독서",
-desc="책상 위 독서 루틴을 위한 기록 문구와 독서 도구. 오후서재 DROP 01.",
+title="오독 | 책상 위에서 시작하는 하루 20분 독서",
+desc="책상 위 독서 루틴을 위한 기록 문구와 독서 도구. 오독 DROP 01.",
 body=f"""
 <div class="wrap">
 <section class="hero">
@@ -147,8 +147,8 @@ body=f"""
 """),
 
 "shop.html": dict(
-title="상품 | 오후서재",
-desc="오후서재 DROP 01 전체 상품: 기록 문구, 독서 도구, 세트.",
+title="상품 | 오독",
+desc="오독 DROP 01 전체 상품: 기록 문구, 독서 도구, 세트.",
 body="""
 <div class="wrap">
 <nav class="crumbs" aria-label="현재 위치"><a href="index.html">홈</a><span>›</span><span>상품</span></nav>
@@ -168,8 +168,8 @@ body="""
 """),
 
 "product.html": dict(
-title="상품 상세 | 오후서재",
-desc="오후서재 상품 상세",
+title="상품 상세 | 오독",
+desc="오독 상품 상세",
 body="""
 <div class="wrap">
 <nav class="crumbs" aria-label="현재 위치"><a href="index.html">홈</a><span>›</span><a href="shop.html">상품</a><span>›</span><span data-crumb-cat></span><span>›</span><span data-crumb-name></span></nav>
@@ -183,8 +183,8 @@ body="""
 """),
 
 "next.html": dict(
-title="다음 드롭 | 오후서재",
-desc="오후서재 DROP 02 미리 보기: 책상 위 오브제.",
+title="다음 드롭 | 오독",
+desc="오독 DROP 02 미리 보기: 책상 위 오브제.",
 body="""
 <div class="wrap">
 <nav class="crumbs" aria-label="현재 위치"><a href="index.html">홈</a><span>›</span><span>다음 드롭</span></nav>
@@ -199,13 +199,13 @@ body="""
 """),
 
 "about.html": dict(
-title="브랜드 | 오후서재",
-desc="오후서재 이야기: 펼치고, 표시하고, 남기는 하루 20분 독서 루틴과 소재.",
+title="브랜드 | 오독",
+desc="오독 이야기: 펼치고, 표시하고, 남기는 하루 20분 독서 루틴과 소재.",
 body="""
 <div class="wrap">
 <nav class="crumbs" aria-label="현재 위치"><a href="index.html">홈</a><span>›</span><span>브랜드</span></nav>
 <div class="page-head"><span class="label">ABOUT</span><h1 class="page-title">하루 20분,<br>책상 위에서 읽는 사람을 위해</h1>
-<p>오후서재는 책을 펼쳐 두고, 표시하고, 한 줄 남기는 작은 루틴을 돕는 물건을 만듭니다.</p></div>
+<p>오독(午讀), 오후의 독서. 책을 펼쳐 두고, 표시하고, 한 줄 남기는 작은 루틴을 돕는 물건을 만듭니다.</p></div>
 
 <section class="section" id="routine">
 <div class="section-head"><div><span class="label">ROUTINE</span><h2>펼치고, 표시하고, 남기기</h2></div></div>

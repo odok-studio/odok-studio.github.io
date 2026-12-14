@@ -1,7 +1,7 @@
 (function () {
   'use strict';
-  var P = window.OHU_PRODUCTS || [];
-  var CATS = window.OHU_CATS || {};
+  var P = window.ODOK_PRODUCTS || [];
+  var CATS = window.ODOK_CATS || {};
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var won = function (n) { return n.toLocaleString('ko-KR') + '원'; };
@@ -9,7 +9,7 @@
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
   /* ---------- 장바구니 저장 ---------- */
-  var KEY = 'ohu-cart';
+  var KEY = 'odok-cart';
   var memCart = {};
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return memCart; } }
   function save(c) { memCart = c; try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {} renderCart(); }
@@ -66,7 +66,7 @@
     var idx = P.indexOf(p);
     var prev = P[(idx - 1 + P.length) % P.length], next = P[(idx + 1) % P.length];
     var cat = CATS[p.cat];
-    document.title = p.name + ' | 오후서재';
+    document.title = p.name + ' | 오독';
     $('[data-crumb-cat]').innerHTML = '<a href="shop.html?cat=' + p.cat + '">' + cat.name + '</a>';
     $('[data-crumb-name]').textContent = p.name;
     var qty = 1;
@@ -98,7 +98,7 @@
 
   /* 다음 드롭 목록 */
   $$('[data-next]').forEach(function (el) {
-    el.innerHTML = (window.OHU_NEXT || []).map(function (n) {
+    el.innerHTML = (window.ODOK_NEXT || []).map(function (n) {
       return '<li><div class="ph">' + esc(n.name) + '</div><span class="label">' + n.cat + '</span><b>' + esc(n.name) + '</b><span style="font-size:14px;color:#4B564E">' + esc(n.desc) + '</span></li>';
     }).join('');
   });
@@ -116,7 +116,7 @@
   /* ---------- 장바구니 서랍 ---------- */
   var drawer = $('#cart'), overlay = $('.overlay'), lastFocus = null;
   function shipText() {
-    var f = window.OHU_FREE_SHIP;
+    var f = window.ODOK_FREE_SHIP;
     return f ? won(f) + ' 이상 무료배송' : '무료배송 기준은 곧 안내할게요';
   }
   function renderCart() {

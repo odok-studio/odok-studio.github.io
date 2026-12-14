@@ -1,11 +1,11 @@
 // 상품 데이터: 이름·가격·설명을 바꾸려면 여기만 고치면 모든 페이지에 반영됩니다.
-window.OHU_CATS = {
+window.ODOK_CATS = {
   note: { name: '기록', en: 'NOTE' },
   read: { name: '독서 도구', en: 'READ' },
   set:  { name: '세트', en: 'SET' }
 };
 
-window.OHU_PRODUCTS = [
+window.ODOK_PRODUCTS = [
   {
     id: 'book-tracker', cat: 'note', name: '북트래커 책갈피', price: 4500,
     desc: '읽은 날짜와 쪽수를 적는 칸이 있는 종이 책갈피',
@@ -44,7 +44,7 @@ window.OHU_PRODUCTS = [
   }
 ];
 
-window.OHU_NEXT = [
+window.ODOK_NEXT = [
   { cat: 'DESK', name: "'읽는 중' 북스탠드", desc: '펼친 책을 세워 두는 오크 스탠드' },
   { cat: 'DESK', name: '데스크 트레이', desc: '책갈피·펜·안경을 한자리에' },
   { cat: 'READ', name: '세이지 캔버스 북커버', desc: '펜 루프가 달린 코튼 캔버스 커버' },
@@ -53,4 +53,4 @@ window.OHU_NEXT = [
   { cat: 'NOTE', name: '문장 엽서 · 포스터', desc: '책상 앞에 붙여 두는 문장' }
 ];
 
-window.OHU_FREE_SHIP = null; // 무료배송 기준 금액이 정해지면 숫자로 넣으세요 (예: 30000)
+window.ODOK_FREE_SHIP = null; // 무료배송 기준 금액이 정해지면 숫자로 넣으세요 (예: 30000)

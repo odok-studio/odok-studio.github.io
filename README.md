@@ -1,6 +1,6 @@
-# 오후서재 홈페이지
+# 오독 홈페이지
 
-책상 위에서 시작하는 하루 20분 독서. 독서·데스크테리어 굿즈 브랜드 '오후서재'(가칭)의 홈페이지입니다.
+책상 위에서 시작하는 하루 20분 독서. 독서·데스크테리어 굿즈 브랜드 '오독(午讀, 오후의 독서)'의 홈페이지입니다.
 
 ## 페이지
 
@@ -17,7 +17,7 @@
 ## 고치는 법
 
 - 상품 이름·가격·설명: `assets/products.js` 한 곳만 고치면 모든 페이지에 반영됩니다.
-- 무료배송 기준: `assets/products.js` 맨 아래 `OHU_FREE_SHIP`에 금액을 넣으세요.
+- 무료배송 기준: `assets/products.js` 맨 아래 `ODOK_FREE_SHIP`에 금액을 넣으세요.
 - 페이지 문구·공통 헤더/푸터: `tools/build.py`를 고친 뒤 `python3 tools/build.py` 실행.
 - 색·여백: `assets/style.css` 맨 위 색상 값.
 
@@ -31,23 +31,23 @@
 
 | 파일 | 쓰는 곳 |
 | --- | --- |
-| `ohu-logo.svg` / `.png` | 기본 가로형 (ohu + 오후서재 + READING OBJECTS) |
-| `ohu-logo-white.svg` / `.png` | 어두운 바탕용 |
-| `ohu-logo-on-yellow.svg` | 노란 바탕용 (해가 웜 화이트) |
-| `ohu-logo-compact.svg` | 헤더처럼 작은 자리 (ohu + 오후서재) |
-| `ohu-stacked.svg` / `.png` | 세로형 |
-| `ohu-wordmark.svg` | ohu만 · 굿즈 각인 |
-| `ohu-icon.svg`, `icon-512.png`, `icon-192.png` | SNS 프로필 · 앱 아이콘 |
+| `odok-logo.svg` / `.png` | 기본 가로형 (odok + 오독 + READING OBJECTS) |
+| `odok-logo-white.svg` / `.png` | 딥 그린 바탕용 |
+| `odok-logo-on-sage.svg` | 세이지 바탕용 (해가 오프화이트) |
+| `odok-logo-compact.svg` | 헤더처럼 작은 자리 (odok + 오독) |
+| `odok-stacked.svg` / `.png` | 세로형 |
+| `odok-wordmark.svg` | odok만 · 굿즈 각인 |
+| `odok-icon.svg`, `icon-512.png`, `icon-192.png` | SNS 프로필 · 앱 아이콘 |
 | `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` | 브라우저 탭 아이콘 |
 | `og-image.png` | 링크 공유 미리보기 이미지 |
 
-모든 글자는 벡터 패스로 바뀌어 있어서 폰트 없이도 같은 모양으로 열립니다.
+모든 글자는 벡터 패스로 바뀌어 있어서 폰트 없이도 같은 모양으로 열립니다. 밝은 바탕에서는 해를 진한 세이지 `#8DA37F`로 씁니다.
 
 ## 폰트
 
 - 한글: Pretendard (본문 400, 제목 900)
 - 영문·숫자: Bricolage Grotesque (800)
-- 로고: o는 원(해), h·u는 직접 그린 각진 글자(바깥 모서리만 살짝 둥글게), 오후서재 = Pretendard 900
+- 로고: o는 원(해), d·o·k는 직접 그린 각진 글자(글자마다 바깥 모서리 하나만 살짝 둥글게), 오독 = Pretendard 900
 
 ## 컬러 (G2 · 딥 그린 톤온톤)
 
