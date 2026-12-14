@@ -26,3 +26,19 @@
 - 제품·대표 컷 사진 (지금은 노란 빈 칸)
 - 사업자 정보, 배송·교환 안내의 `[ ]` 부분
 - 주문하기(결제)와 알림 신청 연결: 지금은 안내 문구만 나옵니다
+
+## 로고 파일 (`assets/logo/`)
+
+| 파일 | 쓰는 곳 |
+| --- | --- |
+| `ohu-logo.svg` / `.png` | 기본 가로형 (ohu + 오후서재 + READING OBJECTS) |
+| `ohu-logo-white.svg` / `.png` | 어두운 바탕용 |
+| `ohu-logo-on-yellow.svg` | 노란 바탕용 (해가 웜 화이트) |
+| `ohu-logo-compact.svg` | 헤더처럼 작은 자리 (ohu + 오후서재) |
+| `ohu-stacked.svg` / `.png` | 세로형 |
+| `ohu-wordmark.svg` | ohu만 · 굿즈 각인 |
+| `ohu-icon.svg`, `icon-512.png`, `icon-192.png` | SNS 프로필 · 앱 아이콘 |
+| `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` | 브라우저 탭 아이콘 |
+| `og-image.png` | 링크 공유 미리보기 이미지 |
+
+모든 글자는 벡터 패스로 바뀌어 있어서 폰트 없이도 같은 모양으로 열립니다.
