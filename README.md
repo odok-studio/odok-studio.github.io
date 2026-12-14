@@ -2,7 +2,7 @@
 
 책상 위에서 시작하는 하루 20분 독서. 독서·데스크테리어 굿즈 브랜드 '오독(午讀, 오후의 독서)'의 홈페이지입니다.
 
-사이트 주소: https://odok-studio.github.io/
+사이트 주소: https://www.odokstudio.com/ (기본 주소 https://odok-studio.github.io/ 로 들어와도 이쪽으로 이동)
 
 ## 페이지
 
@@ -67,3 +67,18 @@
 | 세이지 | `#C9D4BF` | 로고의 해, 포인트, 강조 버튼 |
 | 오프화이트 | `#F6F3EC` | 바탕 |
 | 딥 포레스트 | `#10201A` | 가장 진한 글자 |
+
+## 도메인 (www.odokstudio.com)
+
+- 저장소 루트의 `CNAME` 파일이 GitHub Pages에 도메인을 알려 줍니다.
+- 도메인 회사 DNS 설정:
+
+| 타입 | 호스트 | 값 |
+| --- | --- | --- |
+| CNAME | www | odok-studio.github.io. |
+| A | @ | 185.199.108.153 |
+| A | @ | 185.199.109.153 |
+| A | @ | 185.199.110.153 |
+| A | @ | 185.199.111.153 |
+
+- 연결 후 Settings → Pages에서 "Enforce HTTPS"를 켭니다.
