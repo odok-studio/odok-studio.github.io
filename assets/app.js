@@ -22,7 +22,7 @@
     var cat = CATS[p.cat] || { en: '' };
     return '<article class="card">' +
       '<a class="card-link" href="product.html?id=' + p.id + '">' +
-      '<div class="ph"' + (p.best ? ' style="background:#2B2B2B;color:#E9D48B"' : '') + '>' + esc(p.name) + ' 사진</div>' +
+      '<div class="ph"' + (p.best ? ' style="background:#234235;color:#C9D4BF"' : '') + '>' + esc(p.name) + ' 사진</div>' +
       '<div class="tags"><span>' + cat.en + '</span>' + (p.best ? '<span class="hl">대표 세트</span>' : '') + '</div>' +
       '<h3>' + esc(p.name) + '</h3><p>' + esc(p.desc) + '</p></a>' +
       '<div class="card-foot"><span class="price">' + won(p.price) + '</span>' +
@@ -71,11 +71,11 @@
     $('[data-crumb-name]').textContent = p.name;
     var qty = 1;
     detail.innerHTML =
-      '<div class="detail-media"><div class="ph"' + (p.best ? ' style="background:#2B2B2B;color:#E9D48B"' : '') + '>' + esc(p.name) + ' 대표 사진</div>' +
+      '<div class="detail-media"><div class="ph"' + (p.best ? ' style="background:#234235;color:#C9D4BF"' : '') + '>' + esc(p.name) + ' 대표 사진</div>' +
       '<div class="thumbs"><div class="ph">사진 2</div><div class="ph">사진 3</div><div class="ph">사진 4</div><div class="ph">사용 컷</div></div></div>' +
       '<div class="detail-info">' +
       '<div class="tags"><span>' + cat.en + '</span>' + (p.best ? '<span class="hl">대표 세트</span>' : '') + '</div>' +
-      '<h1>' + esc(p.name) + '</h1><p style="margin:0;font-size:17px;color:#3D3A33">' + esc(p.desc) + '</p>' +
+      '<h1>' + esc(p.name) + '</h1><p style="margin:0;font-size:17px;color:#3A453D">' + esc(p.desc) + '</p>' +
       '<span class="price">' + won(p.price) + '</span>' +
       '<ul>' + p.points.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
       '<div class="buy-row"><div class="qty" role="group" aria-label="수량"><button type="button" data-q="-1" aria-label="수량 빼기">−</button><output data-qty>1</output><button type="button" data-q="1" aria-label="수량 더하기">+</button></div>' +
@@ -99,7 +99,7 @@
   /* 다음 드롭 목록 */
   $$('[data-next]').forEach(function (el) {
     el.innerHTML = (window.OHU_NEXT || []).map(function (n) {
-      return '<li><div class="ph">' + esc(n.name) + '</div><span class="label">' + n.cat + '</span><b>' + esc(n.name) + '</b><span style="font-size:14px;color:#4A463E">' + esc(n.desc) + '</span></li>';
+      return '<li><div class="ph">' + esc(n.name) + '</div><span class="label">' + n.cat + '</span><b>' + esc(n.name) + '</b><span style="font-size:14px;color:#4B564E">' + esc(n.desc) + '</span></li>';
     }).join('');
   });
 
@@ -134,7 +134,7 @@
         '<button type="button" data-line="' + p.id + '" data-d="1" aria-label="수량 더하기">+</button></div>' +
         '<button type="button" class="remove" data-remove="' + p.id + '">삭제</button></div></div></div>';
     }
-    body.innerHTML = html || '<div class="empty"><b style="color:#2B2B2B;font-size:18px">장바구니가 비어 있어요</b><a class="btn btn-dark btn-sm" href="shop.html">상품 보러 가기</a></div>';
+    body.innerHTML = html || '<div class="empty"><b style="color:#234235;font-size:18px">장바구니가 비어 있어요</b><a class="btn btn-dark btn-sm" href="shop.html">상품 보러 가기</a></div>';
     $('[data-total]', drawer).textContent = won(total);
     $('[data-ship]', drawer).textContent = shipText();
     $('[data-checkout]', drawer).disabled = total === 0;

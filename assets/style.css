@@ -1,6 +1,7 @@
 :root{
-  --yellow:#E9D48B; --soft:#F1E4B0; --paper:#F6F4EF; --gray:#D9D5CC;
-  --ink:#2B2B2B; --muted:#5E594F; --line:#E2DED5; --white:#FFFFFF;
+  --yellow:#C9D4BF; --soft:#DFE5D6; --paper:#F6F3EC; --gray:#D3D9CC;
+  --ink:#234235; --muted:#56615A; --line:#E1E3DA; --white:#FFFFFF;
+  --deep:#10201A;
   --en:'Bricolage Grotesque',sans-serif;
   --kr:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo',sans-serif;
 }
@@ -40,7 +41,7 @@ button{font-family:inherit}
 /* 버튼 */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 28px;border:none;border-radius:999px;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer}
 .btn-dark{background:var(--ink);color:var(--paper)}
-.btn-dark:hover{background:#000}
+.btn-dark:hover{background:var(--deep)}
 .btn-light{background:var(--paper);color:var(--ink)}
 .btn-white{background:var(--white);color:var(--ink)}
 .btn-yellow{background:var(--yellow);color:var(--ink)}
@@ -53,28 +54,31 @@ button{font-family:inherit}
 .section-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:28px}
 .section-head h2,.page-title{margin:4px 0 0;font-weight:900;font-size:clamp(32px,4vw,48px);line-height:1.15;letter-spacing:-.05em}
 .page-head{padding:48px 0 8px}
-.page-head p{margin:12px 0 0;color:#4A463E;max-width:560px}
+.page-head p{margin:12px 0 0;color:#4B564E;max-width:560px}
 .crumbs{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;color:var(--muted);padding-top:24px}
 .crumbs a{text-decoration:none}
 .crumbs a:hover{text-decoration:underline}
 
 /* 히어로 */
-.hero{display:flex;flex-wrap:wrap;gap:16px;padding:16px;background:var(--yellow);border-radius:36px;margin-top:16px}
+.hero{display:flex;flex-wrap:wrap;gap:16px;padding:16px;background:var(--ink);color:var(--paper);border-radius:36px;margin-top:16px}
+.hero .btn-dark{background:var(--yellow);color:var(--deep)}
+.hero .btn-dark:hover{background:#DCE4D3}
 .hero-copy{flex:1 1 520px;min-width:0;display:flex;flex-direction:column;gap:22px;padding:32px 28px 28px}
 .hero h1{margin:0;font-weight:900;font-size:clamp(44px,5.4vw,76px);line-height:1.1;letter-spacing:-.05em}
 .big-num{display:flex;align-items:baseline;gap:6px 16px}
 .big-num{flex-wrap:wrap}
-.big-num span:first-child{font-family:var(--en);font-weight:800;font-size:clamp(52px,7.2vw,104px);line-height:.95;letter-spacing:-.045em;color:var(--ink)}
+.big-num span:first-child{font-family:var(--en);font-weight:800;font-size:clamp(52px,7.2vw,104px);line-height:.95;letter-spacing:-.045em;color:var(--yellow)}
 .big-num span:last-child{flex-shrink:0;white-space:nowrap;font-size:16px;font-weight:700}
-.hero p{margin:0;font-size:17px;color:#3D3A33;max-width:520px}
+.hero p{margin:0;font-size:17px;color:var(--gray);max-width:520px}
 .hero-actions{display:flex;flex-wrap:wrap;gap:10px}
 .hero-visual{flex:1 1 400px;min-width:0;position:relative}
-.ph{display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;background:var(--soft);color:#3D3A33;font-size:14px;border-radius:24px}
+.ph{display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;background:var(--soft);color:#3A453D;font-size:14px;border-radius:24px}
 .hero-visual .ph{height:100%;min-height:520px}
 .badge-ring{position:absolute;right:20px;top:20px;width:132px;height:132px;border-radius:999px;background:var(--ink);display:flex;align-items:center;justify-content:center;transform:rotate(-12deg)}
 .now-card{position:absolute;left:20px;bottom:20px;width:260px;max-width:calc(100% - 40px);padding:16px 18px;background:var(--white);border-radius:18px;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 32px rgba(43,43,43,.12);text-decoration:none}
+.now-card{color:var(--ink)}
 .now-card .row{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--muted)}
-.bar{height:8px;background:#EDEAE2;border-radius:999px;overflow:hidden}
+.bar{height:8px;background:#E6E9E0;border-radius:999px;overflow:hidden}
 .bar i{display:block;width:44%;height:100%;background:var(--ink);border-radius:999px}
 
 /* 카테고리 타일 */
@@ -82,7 +86,7 @@ button{font-family:inherit}
 .tile{display:flex;flex-direction:column;gap:6px;padding:28px;background:var(--white);border-radius:24px;text-decoration:none;transition:transform .15s}
 .tile:hover{transform:translateY(-3px)}
 .tile b{font-size:24px;font-weight:900;letter-spacing:-.03em}
-.tile small{font-size:14px;color:#4A463E}
+.tile small{font-size:14px;color:#4B564E}
 .tile .go{margin-top:8px;font-size:14px;font-weight:700}
 .tile.dark{background:var(--ink);color:var(--paper)}
 .tile.dark .label{color:var(--yellow)}
@@ -105,7 +109,7 @@ button{font-family:inherit}
 .tags span{padding:3px 10px;background:var(--white);border-radius:999px}
 .tags .hl{background:var(--yellow)}
 .card h3{margin:0;font-size:19px;font-weight:800;letter-spacing:-.02em}
-.card p{margin:0;font-size:14px;color:#4A463E}
+.card p{margin:0;font-size:14px;color:#4B564E}
 .card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .price{font-size:18px;font-weight:800}
 
@@ -145,7 +149,7 @@ button{font-family:inherit}
 .mat{display:flex;flex-direction:column;gap:10px;padding:24px;background:var(--white);border-radius:28px}
 .mat i{display:block;height:96px;border-radius:18px}
 .mat b{font-size:19px;font-weight:900}
-.mat span{font-size:14px;color:#4A463E}
+.mat span{font-size:14px;color:#4B564E}
 .coming{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
 .coming li{display:flex;flex-direction:column;gap:8px;padding:24px;background:var(--white);border-radius:24px}
 .coming .ph{aspect-ratio:4/3;border-radius:16px;background:var(--gray)}
@@ -154,7 +158,7 @@ button{font-family:inherit}
 /* 알림 폼 */
 .signup{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px;padding:44px;background:var(--yellow);border-radius:36px}
 .signup h2{margin:0 0 6px;font-weight:900;font-size:32px;letter-spacing:-.05em}
-.signup p{margin:0;color:#3D3A33}
+.signup p{margin:0;color:#3A453D}
 .signup form{flex:1 1 420px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
 .field{flex:1 1 240px;display:flex;flex-direction:column;gap:6px}
 .field label{font-size:14px;font-weight:700}
@@ -170,7 +174,7 @@ button{font-family:inherit}
 .foot-cols a{color:var(--paper);text-decoration:none}
 .foot-cols a:hover{text-decoration:underline}
 .foot-cols .label{color:var(--yellow);font-size:12px}
-.foot-info{padding-top:24px;border-top:1px solid #4A463E;font-size:13px;color:#C9C5BC;display:flex;flex-direction:column;gap:4px}
+.foot-info{padding-top:24px;border-top:1px solid #3D5A4C;font-size:13px;color:#C3CCC0;display:flex;flex-direction:column;gap:4px}
 .foot-info a{color:var(--paper)}
 
 /* 장바구니 서랍 */

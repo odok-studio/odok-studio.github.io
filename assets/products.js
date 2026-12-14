@@ -47,7 +47,7 @@ window.OHU_PRODUCTS = [
 window.OHU_NEXT = [
   { cat: 'DESK', name: "'읽는 중' 북스탠드", desc: '펼친 책을 세워 두는 오크 스탠드' },
   { cat: 'DESK', name: '데스크 트레이', desc: '책갈피·펜·안경을 한자리에' },
-  { cat: 'READ', name: '버터 캔버스 북커버', desc: '펜 루프가 달린 코튼 캔버스 커버' },
+  { cat: 'READ', name: '세이지 캔버스 북커버', desc: '펜 루프가 달린 코튼 캔버스 커버' },
   { cat: 'READ', name: '북파우치', desc: '책과 펜, 책갈피를 같이 넣는 파우치' },
   { cat: 'NOTE', name: '필사 노트 A5', desc: '만년필도 비치지 않는 내지' },
   { cat: 'NOTE', name: '문장 엽서 · 포스터', desc: '책상 앞에 붙여 두는 문장' }

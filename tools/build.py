@@ -25,7 +25,7 @@ HEAD = """<!doctype html>
 <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/logo/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
-<meta name="theme-color" content="#E9D48B">
+<meta name="theme-color" content="#234235">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="오후서재">
 <meta property="og:title" content="{title}">
@@ -100,7 +100,7 @@ SIGNUP = """<section class="section"><div class="wrap"><div class="signup">
 </form>
 </div></div></section>"""
 
-RING = """<div class="badge-ring" aria-hidden="true"><svg width="132" height="132" viewBox="0 0 132 132"><defs><path id="ring" d="M66,66 m-48,0 a48,48 0 1,1 96,0 a48,48 0 1,1 -96,0"/></defs><text fill="#E9D48B" font-family="Bricolage Grotesque, sans-serif" font-size="12" font-weight="700" letter-spacing="2.6"><textPath href="#ring">READ · MARK · NOTE · READ · MARK · NOTE ·</textPath></text><text x="66" y="72" text-anchor="middle" fill="#E9D48B" font-family="Bricolage Grotesque, sans-serif" font-size="18" font-weight="700">01</text></svg></div>"""
+RING = """<div class="badge-ring" aria-hidden="true"><svg width="132" height="132" viewBox="0 0 132 132"><defs><path id="ring" d="M66,66 m-48,0 a48,48 0 1,1 96,0 a48,48 0 1,1 -96,0"/></defs><text fill="#C9D4BF" font-family="Bricolage Grotesque, sans-serif" font-size="12" font-weight="700" letter-spacing="2.6"><textPath href="#ring">READ · MARK · NOTE · READ · MARK · NOTE ·</textPath></text><text x="66" y="72" text-anchor="middle" fill="#C9D4BF" font-family="Bricolage Grotesque, sans-serif" font-size="18" font-weight="700">01</text></svg></div>"""
 
 PAGES = {
 "index.html": dict(
@@ -110,10 +110,10 @@ body=f"""
 <div class="wrap">
 <section class="hero">
 <div class="hero-copy">
-<span class="label" style="color:#2B2B2B">Reading objects — Drop 01</span>
+<span class="label" style="color:#C9D4BF">Reading objects — Drop 01</span>
 <h1>책상 위에서<br>시작하는 독서</h1>
 <div class="big-num"><span>20 minutes</span><span>하루 딱 이만큼</span></div>
-<p>밝은 오크와 버터색 캔버스로 만든 독서 도구. 펼쳐 두고, 표시하고, 한 줄 남기는 루틴을 책상 위에 세팅합니다.</p>
+<p>밝은 오크와 세이지 캔버스로 만든 독서 도구. 펼쳐 두고, 표시하고, 한 줄 남기는 루틴을 책상 위에 세팅합니다.</p>
 <div class="hero-actions"><a class="btn btn-dark" href="shop.html">상품 보러 가기 →</a><a class="btn btn-light" href="about.html">브랜드 이야기</a></div>
 </div>
 <div class="hero-visual">
@@ -210,9 +210,9 @@ body="""
 <section class="section" id="routine">
 <div class="section-head"><div><span class="label">ROUTINE</span><h2>펼치고, 표시하고, 남기기</h2></div></div>
 <ol class="steps">
-<li><span class="n" aria-hidden="true">01</span><b>READ · 펼쳐 둔다</b><span style="color:#4A463E">읽던 페이지를 북클립으로 펼쳐 두면, 앉는 순간 바로 이어 읽게 돼요.</span><a class="link-more" style="align-self:flex-start" href="product.html?id=book-clip">원목 북클립 →</a></li>
-<li class="y"><span class="n" aria-hidden="true">02</span><b>MARK · 표시한다</b><span style="color:#3D3A33">진도 눈금 책갈피로 오늘 어디까지 왔는지 한눈에 봐요.</span><a class="link-more" style="align-self:flex-start" href="product.html?id=progress-mark">진도 눈금 책갈피 →</a></li>
-<li><span class="n" aria-hidden="true">03</span><b>NOTE · 한 줄 남긴다</b><span style="color:#4A463E">북트래커와 떡메모지에 날짜와 한 줄 감상을 적어 꽂아 둬요.</span><a class="link-more" style="align-self:flex-start" href="shop.html?cat=note">기록 문구 →</a></li>
+<li><span class="n" aria-hidden="true">01</span><b>READ · 펼쳐 둔다</b><span style="color:#4B564E">읽던 페이지를 북클립으로 펼쳐 두면, 앉는 순간 바로 이어 읽게 돼요.</span><a class="link-more" style="align-self:flex-start" href="product.html?id=book-clip">원목 북클립 →</a></li>
+<li class="y"><span class="n" aria-hidden="true">02</span><b>MARK · 표시한다</b><span style="color:#3A453D">진도 눈금 책갈피로 오늘 어디까지 왔는지 한눈에 봐요.</span><a class="link-more" style="align-self:flex-start" href="product.html?id=progress-mark">진도 눈금 책갈피 →</a></li>
+<li><span class="n" aria-hidden="true">03</span><b>NOTE · 한 줄 남긴다</b><span style="color:#4B564E">북트래커와 떡메모지에 날짜와 한 줄 감상을 적어 꽂아 둬요.</span><a class="link-more" style="align-self:flex-start" href="shop.html?cat=note">기록 문구 →</a></li>
 </ol>
 </section>
 
@@ -220,7 +220,7 @@ body="""
 <div class="section-head"><div><span class="label">MATERIALS</span><h2>매일 손이 가는 세 가지 소재</h2></div></div>
 <div class="mats">
 <div class="mat"><i style="background:#D8BE96"></i><b>밝은 오크</b><span>북클립과 북스탠드, 트레이의 몸체. 모서리를 둥글게 깎았어요.</span></div>
-<div class="mat"><i style="background:#E9D48B"></i><b>버터 캔버스</b><span>북커버와 북파우치에. 쓸수록 부드러워지는 코튼 캔버스예요.</span></div>
+<div class="mat"><i style="background:#C9D4BF"></i><b>세이지 캔버스</b><span>북커버와 북파우치에. 쓸수록 부드러워지는 코튼 캔버스예요.</span></div>
 <div class="mat"><i style="background:#C9C8C3"></i><b>무광 알루미늄</b><span>진도 눈금 책갈피와 포인트 부품에. 가볍고 녹슬지 않아요.</span></div>
 </div>
 </section>
