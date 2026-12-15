@@ -199,7 +199,7 @@ body="""
 <div class="section-head"><h2>읽는 순서는 이렇게 단순해요</h2></div>
 """ + STEPS + """
 </div></section>
-""" + SIGNUP.format(h="새 물건이 나오면 알려 드릴게요", p="샘플과 출시 소식을 메일로 보내 드려요.", k="next")),
+""" + SIGNUP.format(h="새 물건이 나오면 알려 드릴게요", p="샘플과 출시 소식을 메일로 보내 드려요.", k="home")),
 
 "desk.html": dict(
 title="서재 소품 | 오독",
@@ -212,7 +212,7 @@ body="""
 """ + desk_grid() + """
 <p class="after-grid grid-note">""" + NOTE_3D + """</p>
 </div>
-""" + SIGNUP.format(h="서재 소품이 나오면 알려 드릴게요", p="샘플과 출시 소식을 메일로 보내 드려요.", k="next")),
+""" + SIGNUP.format(h="서재 소품이 나오면 알려 드릴게요", p="샘플과 출시 소식을 메일로 보내 드려요.", k="desk")),
 
 "shop.html": dict(
 title="상품 | 오독",

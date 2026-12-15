@@ -131,4 +131,4 @@ def detail_body(d, signup):
 {grid(d['pair'])}
 </section>
 </div>
-""" + signup.format(h=f"{name}{josa(name, '이', '가')} 나오면 알려 드릴게요", p="샘플과 출시 소식을 메일로 보내 드려요.", k="next")
+""" + signup.format(h=f"{name}{josa(name, '이', '가')} 나오면 알려 드릴게요", p="샘플과 출시 소식을 메일로 보내 드려요.", k=d["page"].removesuffix(".html"))

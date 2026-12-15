@@ -46,7 +46,8 @@
 ## 알림 신청
 
 - 신청은 Supabase 프로젝트 `odok-studio`의 `signups` 테이블에 저장됩니다.
-- 저장할 수 있는 `source`는 `bookend`, `next`, `about` 세 가지로 제한돼 있습니다. 홈과 서재 소품, 상품 상세의 신청은 `next`로 저장됩니다.
+- 어느 페이지에서 신청했는지는 `source`에 남습니다: `home`, `desk`(서재 소품 목록), `bookend`, `weight`(문진), `clock`(시계), `cup`(펜꽂이), `tray`(트레이), `stand`(문장꽂이), `next`(출시 알림), `about`(오독 이야기).
+- 새 페이지에 신청 칸을 넣을 때는 먼저 Supabase `signups` 테이블의 `signups_source_known` 제한에 이름을 추가하세요. 추가하지 않으면 신청이 저장되지 않습니다.
 - 신청자 보기: Supabase 대시보드 → Table Editor → `signup_list` (같은 주소의 중복 신청을 합친 목록, 한국 시간)
 - 홈페이지에 들어 있는 키는 공개용입니다. 신청 추가만 되고 목록 조회·수정·삭제는 막혀 있습니다. secret 키는 이 저장소에 올리지 마세요.
 - 개인정보 안내 문구는 `tools/build.py`의 `SIGNUP`에 있습니다. 바꾸면 `assets/app.js`의 `CONSENT_VERSION` 날짜도 바꾸세요.
