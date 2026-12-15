@@ -12,7 +12,7 @@ from desk import DESK, NOTE_3D, detail_body, grid as desk_grid  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 
 # style.css·app.js·products.js를 고치면 이 값을 바꾸세요. 방문자 브라우저가 새 파일을 바로 받습니다.
-VER = "20261215d"
+VER = "20261215e"
 
 NAV = [("desk.html", "서재 소품"), ("shop.html?cat=read", "독서 도구"), ("shop.html?cat=note", "기록"), ("shop.html?cat=set", "선물 세트"), ("about.html", "오독 이야기")]
 DESK_PAGES = {"desk.html"} | {d["page"] for d in DESK}
@@ -24,11 +24,9 @@ HEAD = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/Paperlogy-8ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css?v={ver}">
 <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/logo/favicon-32.png" sizes="32x32" type="image/png">

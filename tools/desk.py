@@ -140,7 +140,7 @@ def card(d):
     w, h = d["size"]
     return (f'<article class="card"><a class="card-link" href="{d["page"]}">'
             f'<img class="card-img" src="assets/desk/{d["img"]}" alt="" width="{w}" height="{h}" loading="lazy">'
-            f'<p class="card-meta"><span>서재 소품</span><span class="soon">준비 중</span></p>'
+            f'<p class="card-meta"><span class="soon">준비 중</span></p>'
             f'<h3>{d["name"]}</h3><p class="card-desc">{d["desc"]}</p></a></article>')
 
 
