@@ -12,7 +12,7 @@ from desk import DESK, NOTE_3D, detail_body, grid as desk_grid  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 
 # style.css·app.js·products.js를 고치면 이 값을 바꾸세요. 방문자 브라우저가 새 파일을 바로 받습니다.
-VER = "20261215c"
+VER = "20261215d"
 
 NAV = [("desk.html", "서재 소품"), ("shop.html?cat=read", "독서 도구"), ("shop.html?cat=note", "기록"), ("shop.html?cat=set", "선물 세트"), ("about.html", "오독 이야기")]
 DESK_PAGES = {"desk.html"} | {d["page"] for d in DESK}

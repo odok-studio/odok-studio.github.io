@@ -209,15 +209,25 @@
       '<a href="product.html?id=' + next.id + '"><small>다음 상품</small><b>' + esc(next.name) + '</b></a>';
   }
 
-  /* ---------- 서재 소품 상세: 색 고르기 ---------- */
+  /* ---------- 서재 소품 상세: 사진과 색 고르기 ---------- */
   $$('[data-colors]').forEach(function (box) {
     var img = $('[data-color-img]', box), label = $('[data-color-name]', box), base = img.alt.split(',')[0];
+    var shots = $$('.shot', box), mainShot = $('[data-shot-main]', box);
+    function show(shot) {
+      img.src = shot.getAttribute('data-img');
+      img.alt = shot.getAttribute('data-alt');
+      shots.forEach(function (x) { x.setAttribute('aria-pressed', String(x === shot)); });
+    }
+    shots.forEach(function (b) { b.addEventListener('click', function () { show(b); }); });
     $$('.swatch', box).forEach(function (b) {
       b.addEventListener('click', function () {
         $$('.swatch', box).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-        img.src = b.getAttribute('data-img');
-        img.alt = base + ', ' + b.getAttribute('data-name');
         label.textContent = b.getAttribute('data-name');
+        if (!mainShot) return;
+        mainShot.setAttribute('data-img', b.getAttribute('data-img'));
+        mainShot.setAttribute('data-alt', base + ', ' + b.getAttribute('data-name'));
+        $('img', mainShot).src = b.getAttribute('data-img');
+        show(mainShot);
       });
     });
   });

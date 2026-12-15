@@ -10,7 +10,7 @@
 | --- | --- |
 | `index.html` | 홈: 첫 화면, 차례, 서재 소품 6개, 추천 상품 3개, 읽는 순서, 알림 신청 |
 | `desk.html` | 서재 소품 목록 (준비 중) + 알림 신청 |
-| `weight.html` `clock.html` `cup.html` `tray.html` `stand.html` | 오독 문진·시계·펜꽂이·트레이·문장꽂이 상세: 색 고르기, 특징, 크기와 소재 + 알림 신청 |
+| `weight.html` `clock.html` `cup.html` `tray.html` `stand.html` | 오독 문진·시계·펜꽂이·트레이·문장꽂이 상세: 사진·색 고르기, 쓰는 장면, 디테일, 쓰는 법, 치수 그림, 만드는 과정, 관리, 자주 묻는 질문 + 알림 신청 |
 | `shop.html` | 전체 상품 + 분류 필터 (`shop.html?cat=note` 처럼 주소로도 열림. 메뉴의 독서 도구·기록·선물 세트가 이 주소) + 분류별 준비 중인 물건 |
 | `product.html?id=…` | 상품 상세: 수량, 담기, 바로 구매, 같이 쓰면 좋은 상품, 이전·다음 상품 |
 | `bookend.html` | 로고 북엔드 소개: 3D 이미지, 글자별 크기와 역할, 소재 + 알림 신청 |
@@ -29,7 +29,7 @@
 ## 고치는 법
 
 - 상품 이름·가격·설명: `assets/products.js` 한 곳만 고치면 모든 페이지에 반영됩니다.
-- 서재 소품 이름·설명·크기·색: `tools/desk.py`를 고친 뒤 `python3 tools/build.py` 실행. 이름과 한 줄 설명은 `assets/products.js`의 `ODOK_NEXT`에도 있으니 같이 고치세요.
+- 서재 소품 이름·설명·크기·색: `tools/desk.py`를 고친 뒤 `python3 tools/build.py` 실행. 상세 페이지 글도 모두 여기에 있습니다. 크기를 바꾸면 치수 그림 `tools/drawings.py`도 고치세요. 이름과 한 줄 설명은 `assets/products.js`의 `ODOK_NEXT`에도 있으니 같이 고치세요.
 - 무료배송 기준: `assets/products.js` 맨 아래 `ODOK_FREE_SHIP`에 금액을 넣으세요.
 - 페이지 문구·공통 헤더/푸터: `tools/build.py`를 고친 뒤 `python3 tools/build.py` 실행.
 - 색·여백: `assets/style.css` 맨 위 색상 값.
