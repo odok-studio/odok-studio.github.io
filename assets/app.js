@@ -345,14 +345,42 @@
   window.addEventListener('resize', function () { if (window.innerWidth > 860) closeMenu(); });
 
   /* ---------- 알림 신청 폼 ---------- */
+  /* 공개용 키라서 코드에 있어도 괜찮아요. 이 키로는 신청 추가만 되고, 목록 조회·수정·삭제는 막혀 있어요. */
+  var SIGNUP_URL = 'https://nnjeputbeimrxjkflpmk.supabase.co/rest/v1/signups';
+  var SIGNUP_KEY = 'sb_publishable_conGCHLMU_fqdB0k-djiRg_f6sb7_BY';
+  var CONSENT_VERSION = '2026-12-15'; /* 개인정보 안내 문구를 바꾸면 이 날짜도 바꾸세요 */
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   $$('[data-signup]').forEach(function (f) {
-    var input = $('input', f), msg = $('.form-msg', f);
-    input.addEventListener('input', function () { input.removeAttribute('aria-invalid'); msg.textContent = ''; });
+    var input = $('input[type="email"]', f), msg = $('.form-msg', f), btn = $('button[type="submit"]', f);
+    var consents = $$('[data-consent]', f), trapEl = $('[data-trap]', f), btnText = btn.textContent, sending = false;
+    function clear(el) { el.removeAttribute('aria-invalid'); msg.textContent = ''; }
+    function fail(el, text) { el.setAttribute('aria-invalid', 'true'); msg.textContent = text; el.focus(); }
+    function done() { f.reset(); msg.textContent = '신청됐어요. 소식이 생기면 이 주소로 알려 드릴게요.'; }
+    function busy(on) { sending = on; btn.disabled = on; btn.textContent = on ? '신청하는 중' : btnText; }
+    input.addEventListener('input', function () { clear(input); });
+    consents.forEach(function (c) { c.addEventListener('change', function () { clear(c); }); });
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (!input.value || !input.checkValidity()) { input.setAttribute('aria-invalid', 'true'); msg.textContent = '이메일 주소를 다시 확인해 주세요. 예: you@example.com'; input.focus(); return; }
-      msg.textContent = '고마워요! 알림 신청은 곧 열려요. 그때 이 주소로 다시 신청해 주세요.';
-      f.reset();
+      if (sending) return;
+      var email = input.value.trim();
+      if (!input.checkValidity() || !EMAIL_RE.test(email) || email.length > 254) { fail(input, '이메일 주소를 다시 확인해 주세요. 예: you@example.com'); return; }
+      var missing = consents.filter(function (c) { return !c.checked; })[0];
+      if (missing) { fail(missing, '필수 동의 두 가지를 확인해 주세요.'); return; }
+      if (trapEl && trapEl.value) { done(); return; } /* 자동 입력 프로그램은 저장하지 않음 */
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 12000);
+      busy(true); msg.textContent = '';
+      fetch(SIGNUP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: SIGNUP_KEY, Prefer: 'return=minimal' },
+        body: JSON.stringify({ email: email, source: f.getAttribute('data-signup'), consent_version: CONSENT_VERSION }),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (r) {
+        if (!r.ok) throw new Error('signup ' + r.status);
+        done();
+      }).catch(function () {
+        msg.textContent = '신청이 저장되지 않았어요. 잠시 뒤에 다시 눌러 주세요.';
+      }).then(function () { clearTimeout(timer); busy(false); });
     });
   });
 

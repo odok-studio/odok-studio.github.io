@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261215">
+<link rel="stylesheet" href="assets/style.css?v=20261215b">
 <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/logo/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
@@ -50,9 +50,23 @@
 </div>
 <section class="section"><div class="wrap"><div class="signup">
 <div class="signup-copy"><h2>열리면 먼저 알려 드릴게요</h2><p>펀딩이 열리는 날, 얼리버드 소식을 메일로 보내 드려요.</p></div>
-<form data-signup novalidate>
+<form data-signup="next" novalidate>
 <div class="field"><label for="email-next">이메일</label><input id="email-next" type="email" placeholder="you@example.com" autocomplete="email" required></div>
+<div class="consent">
+<label><input type="checkbox" data-consent required><span>(필수) 개인정보 수집·이용에 동의해요</span></label>
+<label><input type="checkbox" data-consent required><span>(필수) 신제품·출시 소식 메일(광고 포함) 수신에 동의해요</span></label>
+<details><summary>개인정보 안내 보기</summary>
+<ul>
+<li>수집하는 정보: 이메일 주소, 신청한 페이지, 신청 시각</li>
+<li>쓰는 곳: 오독의 제품·출시 소식 메일 발송</li>
+<li>보관 기간: 알림을 취소하거나 삭제를 요청할 때까지</li>
+<li>보관 장소: Supabase 데이터베이스(서울)</li>
+<li>동의하지 않아도 돼요. 다만 알림은 받을 수 없어요.</li>
+<li>취소·삭제·문의: <a href="mailto:higladihigh@gmail.com">higladihigh@gmail.com</a></li>
+</ul></details>
+</div>
 <button class="btn btn-dark" type="submit">알림 받기</button>
+<div class="sr" aria-hidden="true"><label>비워 두세요<input type="text" data-trap tabindex="-1" autocomplete="off"></label></div>
 <p class="form-msg" role="status" aria-live="polite"></p>
 </form>
 </div></div></section>
@@ -95,7 +109,7 @@
 </aside>
 <div class="toast" role="status" aria-live="polite"><span data-toast-msg></span><button type="button" data-toast-cart>장바구니 보기</button></div>
 <button class="icon-btn to-top" aria-label="맨 위로"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
-<script src="assets/products.js?v=20261215"></script>
-<script src="assets/app.js?v=20261215"></script>
+<script src="assets/products.js?v=20261215b"></script>
+<script src="assets/app.js?v=20261215b"></script>
 </body>
 </html>

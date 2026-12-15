@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 # style.css·app.js·products.js를 고치면 이 값을 바꾸세요. 방문자 브라우저가 새 파일을 바로 받습니다.
-VER = "20261215"
+VER = "20261215b"
 
 NAV = [("index.html", "홈"), ("shop.html", "상품"), ("bookend.html", "북엔드"), ("next.html", "다음 드롭"), ("about.html", "오독 이야기")]
 
@@ -97,9 +97,23 @@ FOOT = """</main>
 
 SIGNUP = """<section class="section"><div class="wrap"><div class="signup">
 <div class="signup-copy"><h2>{h}</h2><p>{p}</p></div>
-<form data-signup novalidate>
+<form data-signup="{k}" novalidate>
 <div class="field"><label for="email-{k}">이메일</label><input id="email-{k}" type="email" placeholder="you@example.com" autocomplete="email" required></div>
+<div class="consent">
+<label><input type="checkbox" data-consent required><span>(필수) 개인정보 수집·이용에 동의해요</span></label>
+<label><input type="checkbox" data-consent required><span>(필수) 신제품·출시 소식 메일(광고 포함) 수신에 동의해요</span></label>
+<details><summary>개인정보 안내 보기</summary>
+<ul>
+<li>수집하는 정보: 이메일 주소, 신청한 페이지, 신청 시각</li>
+<li>쓰는 곳: 오독의 제품·출시 소식 메일 발송</li>
+<li>보관 기간: 알림을 취소하거나 삭제를 요청할 때까지</li>
+<li>보관 장소: Supabase 데이터베이스(서울)</li>
+<li>동의하지 않아도 돼요. 다만 알림은 받을 수 없어요.</li>
+<li>취소·삭제·문의: <a href="mailto:higladihigh@gmail.com">higladihigh@gmail.com</a></li>
+</ul></details>
+</div>
 <button class="btn btn-dark" type="submit">알림 받기</button>
+<div class="sr" aria-hidden="true"><label>비워 두세요<input type="text" data-trap tabindex="-1" autocomplete="off"></label></div>
 <p class="form-msg" role="status" aria-live="polite"></p>
 </form>
 </div></div></section>"""
