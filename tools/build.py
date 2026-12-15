@@ -12,10 +12,30 @@ from desk import DESK, NOTE_3D, detail_body, grid as desk_grid  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 
 # style.css·app.js·products.js를 고치면 이 값을 바꾸세요. 방문자 브라우저가 새 파일을 바로 받습니다.
-VER = "20261215e"
+VER = "20261215f"
 
-NAV = [("desk.html", "서재 소품"), ("shop.html?cat=read", "독서 도구"), ("shop.html?cat=note", "기록"), ("shop.html?cat=set", "선물 세트"), ("about.html", "오독 이야기")]
-DESK_PAGES = {"desk.html"} | {d["page"] for d in DESK}
+# 왼쪽 메뉴: (묶음 이름, 표시 이름, [(주소, 하위 메뉴 이름), …]). 위에서부터 이 순서대로 보입니다.
+NAV = [
+    ("desk", "서재 소품", [("desk.html", "전체 보기")] + [(d["page"], d["name"]) for d in DESK]),
+    ("read", "독서 도구", [("shop.html?cat=read", "전체 보기"), ("product.html?id=book-clip", "원목 북클립"), ("product.html?id=progress-mark", "진도 눈금 책갈피")]),
+    ("note", "기록", [("shop.html?cat=note", "전체 보기"), ("product.html?id=book-tracker", "북트래커 책갈피"), ("product.html?id=memo-pad", "한 줄 감상 떡메모지"), ("product.html?id=sticker-pack", "문장 스티커팩")]),
+    ("set", "선물 세트", [("shop.html?cat=set", "전체 보기"), ("product.html?id=reading-kit", "독서 기록 키트")]),
+    ("about", "오독 이야기", [("about.html", "하루 20분 이야기"), ("about.html#routine", "읽는 순서"), ("about.html#materials", "소재"), ("about.html#help", "배송 · 교환")]),
+]
+
+
+def nav_html(page):
+    """지금 보는 페이지가 들어 있는 묶음은 펼친 채로 만듭니다. 상품 페이지는 assets/app.js의 markNav가 펼칩니다."""
+    out = []
+    for key, label, links in NAV:
+        here = any(href == page for href, _ in links)
+        items = "".join(
+            f'<li style="--i:{i}"><a href="{href}"' + (' aria-current="page"' if href == page else "") + f">{name}</a></li>"
+            for i, (href, name) in enumerate(links))
+        out.append(f'<div class="group{" open has-current" if here else ""}" data-group="{key}">'
+                   f'<button type="button" class="group-btn" aria-expanded="{"true" if here else "false"}" aria-controls="sub-{key}">{label}<i aria-hidden="true"></i></button>'
+                   f'<div class="sub" id="sub-{key}"><ul>{items}</ul></div></div>')
+    return "\n".join(out)
 
 HEAD = """<!doctype html>
 <html lang="ko">
@@ -31,6 +51,7 @@ HEAD = """<!doctype html>
 <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/logo/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
+<script>document.documentElement.classList.add("js")</script>
 <meta name="theme-color" content="#234235">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="오독">
@@ -43,14 +64,12 @@ HEAD = """<!doctype html>
 <div class="notice">첫 번째 드롭을 열었어요<span class="notice-extra"> — 책상 위 독서 도구 여섯 가지</span> · <a href="shop.html">보러 가기</a></div>
 <header class="header">
 <div class="wrap">
+<button class="menu-btn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="main-nav"><i aria-hidden="true"></i><span data-menu-text>메뉴</span></button>
 <a class="logo" href="index.html" aria-label="오독 홈"><img src="assets/logo/odok-logo-compact.svg" alt="오독" width="742" height="220"></a>
 <nav class="nav" id="main-nav" aria-label="주 메뉴">
 {nav}
 </nav>
-<div class="tools">
-<button class="menu-btn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="main-nav">메뉴</button>
 <button class="cart-btn" data-open-cart aria-label="장바구니 열기">장바구니 <span class="cart-count" data-cart-count>0</span></button>
-</div>
 </div>
 </header>
 <main id="main">
@@ -360,11 +379,7 @@ for d in DESK:
 
 def build():
     for name, page in PAGES.items():
-        nav = "\n".join(
-            f'<a href="{href}"' + (' aria-current="page"' if href == name or (href == "desk.html" and name in DESK_PAGES) else "") + f">{label}</a>"
-            for href, label in NAV
-        )
-        html = HEAD.format(title=page["title"], desc=page["desc"], nav=nav, ver=VER, og=page.get("og", "assets/logo/og-image.png")) + page["body"] + FOOT.replace("{ver}", VER)
+        html = HEAD.format(title=page["title"], desc=page["desc"], nav=nav_html(name), ver=VER, og=page.get("og", "assets/logo/og-image.png")) + page["body"] + FOOT.replace("{ver}", VER)
         (ROOT / name).write_text(html, encoding="utf-8")
         print("built", name)
 

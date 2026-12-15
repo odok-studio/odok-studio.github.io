@@ -22,11 +22,24 @@
   }
 
   /* 주 메뉴에서 지금 보는 분류 표시 */
-  function markNav(cat) {
-    $$('#main-nav a').forEach(function (a) {
-      if (a.getAttribute('href').indexOf('shop.html') !== 0) return;
-      if (cat && a.getAttribute('href') === 'shop.html?cat=' + cat) a.setAttribute('aria-current', 'page');
-      else a.removeAttribute('aria-current');
+  function markNav(cat, id) {
+    var want = id ? 'product.html?id=' + id : 'shop.html?cat=' + cat;
+    $$('#main-nav .group').forEach(function (g) {
+      var mine = g.getAttribute('data-group') === cat;
+      g.classList.toggle('has-current', mine);
+      $$('a', g).forEach(function (a) {
+        if (a.getAttribute('href') === want) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+      });
+    });
+    openGroup($('#main-nav [data-group="' + cat + '"]'));
+  }
+  /* 하위 메뉴는 한 번에 하나만 펼침. g가 없으면 모두 접음 */
+  function openGroup(g) {
+    $$('#main-nav .group').forEach(function (x) {
+      var on = x === g;
+      x.classList.toggle('open', on);
+      $('.group-btn', x).setAttribute('aria-expanded', String(on));
     });
   }
 
@@ -139,7 +152,7 @@
     var prev = P[(idx - 1 + P.length) % P.length], next = P[(idx + 1) % P.length];
     var cat = CATS[p.cat];
     document.title = p.name + ' | 오독';
-    markNav(p.cat);
+    markNav(p.cat, p.id);
     $('[data-crumb-cat]').innerHTML = '<a href="shop.html?cat=' + p.cat + '">' + cat.name + '</a>';
     $('[data-crumb-name]').textContent = p.name;
     var qty = 1;
@@ -251,7 +264,7 @@
   /* ---------- 포커스 가두기 (서랍·메뉴) ---------- */
   function trap(container, e) {
     if (e.key !== 'Tab') return;
-    var f = $$(FOCUSABLE, container).filter(function (el) { return el.offsetParent !== null; });
+    var f = $$(FOCUSABLE, container).filter(function (el) { return el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden'; });
     if (!f.length) return;
     var first = f[0], last = f[f.length - 1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
@@ -370,26 +383,37 @@
     var skip = $('.skip'); if (skip) skip.focus({ preventScroll: true });
   });
 
-  /* ---------- 모바일 메뉴 ---------- */
+  /* ---------- 왼쪽 메뉴: 누르면 하위 메뉴가 차례로 펼쳐짐 ---------- */
   var menuBtn = $('.menu-btn'), nav = $('.nav');
   function closeMenu(returnFocus) {
     if (!nav || !nav.classList.contains('open')) return;
     nav.classList.remove('open');
-    if (menuBtn) { menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.setAttribute('aria-label', '메뉴 열기'); menuBtn.textContent = '메뉴'; if (returnFocus) menuBtn.focus(); }
+    document.body.classList.remove('menu-open');
+    if (menuBtn) { menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.setAttribute('aria-label', '메뉴 열기'); $('[data-menu-text]', menuBtn).textContent = '메뉴'; if (returnFocus) menuBtn.focus(); }
   }
   if (menuBtn) menuBtn.addEventListener('click', function () {
     var open = !nav.classList.contains('open');
-    nav.classList.toggle('open', open);
-    menuBtn.setAttribute('aria-expanded', String(open));
-    menuBtn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
-    menuBtn.textContent = open ? '닫기' : '메뉴';
-    if (open) { var a = $('a', nav); if (a) a.focus(); }
+    if (!open) { closeMenu(); return; }
+    nav.classList.add('open');
+    document.body.classList.add('menu-open');
+    menuBtn.setAttribute('aria-expanded', 'true');
+    menuBtn.setAttribute('aria-label', '메뉴 닫기');
+    $('[data-menu-text]', menuBtn).textContent = '닫기';
   });
-  if (nav) nav.addEventListener('keydown', function (e) { if (nav.classList.contains('open')) trap(nav, e); });
+  if (nav) {
+    nav.addEventListener('click', function (e) {
+      var b = e.target.closest('.group-btn');
+      if (b) { var g = b.parentNode; openGroup(g.classList.contains('open') ? null : g); return; }
+      if (e.target.closest('a')) closeMenu();
+    });
+    nav.addEventListener('keydown', function (e) { if (nav.classList.contains('open')) trap(nav.parentNode, e); });
+  }
   document.addEventListener('click', function (e) {
     if (nav && nav.classList.contains('open') && !e.target.closest('.nav') && !e.target.closest('.menu-btn')) closeMenu();
   });
-  window.addEventListener('resize', function () { if (window.innerWidth > 860) closeMenu(); });
+  window.addEventListener('resize', function () { if (window.innerWidth >= 1100) closeMenu(); });
+  /* 처음 열 때는 움직임 없이, 그다음부터 부드럽게 */
+  requestAnimationFrame(function () { requestAnimationFrame(function () { document.documentElement.classList.add('ready'); }); });
 
   /* ---------- 알림 신청 폼 ---------- */
   /* 공개용 키라서 코드에 있어도 괜찮아요. 이 키로는 신청 추가만 되고, 목록 조회·수정·삭제는 막혀 있어요. */
