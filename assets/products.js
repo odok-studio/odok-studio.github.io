@@ -1,8 +1,8 @@
 // 상품 데이터: 이름·가격·설명을 바꾸려면 여기만 고치면 모든 페이지에 반영됩니다.
 window.ODOK_CATS = {
-  note: { name: '기록', en: 'NOTE' },
-  read: { name: '독서 도구', en: 'READ' },
-  set:  { name: '세트', en: 'SET' }
+  read: { name: '독서 도구', en: 'READ', intro: '펼쳐 두고, 표시하고, 들고 다니는 데 쓰는 물건들이에요.' },
+  note: { name: '기록', en: 'NOTE', intro: '읽은 날짜와 마음에 남은 문장을 적어 두는 종이들이에요.' },
+  set:  { name: '선물 세트', en: 'SET', intro: '책 좋아하는 사람에게 건네기 쉽게 한 박스로 묶었어요.' }
 };
 
 window.ODOK_PRODUCTS = [
@@ -44,10 +44,15 @@ window.ODOK_PRODUCTS = [
   }
 ];
 
+// 준비 중인 물건: '출시 알림' 페이지와 분류별 '준비 중이에요'에 나옵니다. 서재 소품 상세 내용은 tools/desk.py에 있어요.
 window.ODOK_NEXT = [
   { cat: 'DESK', name: '로고 북엔드', desc: 'o, d, o, k 글자 하나하나가 책을 받치는 북엔드', img: 'assets/bookend/card.jpg', href: 'bookend.html' },
-  { cat: 'DESK', name: "'읽는 중' 북스탠드", desc: '펼친 책을 세워 두는 오크 스탠드' },
-  { cat: 'DESK', name: '데스크 트레이', desc: '책갈피·펜·안경을 한자리에' },
+  { cat: 'DESK', name: '오독 문진', desc: '펼친 책 위에 가로로 올려 두는 막대 문진', img: 'assets/desk/weight-green.jpg', href: 'weight.html' },
+  { cat: 'DESK', name: '오독 시계', desc: '앉은 눈높이로 70도 기울인 무소음 탁상시계', img: 'assets/desk/clock-paper.jpg', href: 'clock.html' },
+  { cat: 'DESK', name: '오독 펜꽂이', desc: '입구를 앞으로 기울여 펜이 잘 보이는 펜꽂이', img: 'assets/desk/cup-paper.jpg', href: 'cup.html' },
+  { cat: 'DESK', name: '오독 트레이', desc: '펜은 길게, 클립은 동그란 접시에 담는 트레이', img: 'assets/desk/tray-green.jpg', href: 'tray.html' },
+  { cat: 'DESK', name: '오독 문장꽂이', desc: '오늘 남긴 한 줄을 해처럼 세워 두는 종이꽂이', img: 'assets/desk/stand-green.jpg', href: 'stand.html' },
+  { cat: 'READ', name: "'읽는 중' 북스탠드", desc: '펼친 책을 세워 두는 오크 스탠드' },
   { cat: 'READ', name: '세이지 캔버스 북커버', desc: '펜 루프가 달린 코튼 캔버스 커버' },
   { cat: 'READ', name: '북파우치', desc: '책과 펜, 책갈피를 같이 넣는 파우치' },
   { cat: 'NOTE', name: '필사 노트 A5', desc: '만년필도 비치지 않는 내지' },

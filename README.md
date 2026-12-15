@@ -8,11 +8,13 @@
 
 | 파일 | 내용 |
 | --- | --- |
-| `index.html` | 홈: 첫 화면, 카테고리 바로가기, 추천 상품 3개, 다음 드롭 배너 |
-| `shop.html` | 전체 상품 + 분류 필터 (`shop.html?cat=note` 처럼 주소로도 열림) |
+| `index.html` | 홈: 첫 화면, 차례, 서재 소품 6개, 추천 상품 3개, 읽는 순서, 알림 신청 |
+| `desk.html` | 서재 소품 목록 (준비 중) + 알림 신청 |
+| `weight.html` `clock.html` `cup.html` `tray.html` `stand.html` | 오독 문진·시계·펜꽂이·트레이·문장꽂이 상세: 색 고르기, 특징, 크기와 소재 + 알림 신청 |
+| `shop.html` | 전체 상품 + 분류 필터 (`shop.html?cat=note` 처럼 주소로도 열림. 메뉴의 독서 도구·기록·선물 세트가 이 주소) + 분류별 준비 중인 물건 |
 | `product.html?id=…` | 상품 상세: 수량, 담기, 바로 구매, 같이 쓰면 좋은 상품, 이전·다음 상품 |
 | `bookend.html` | 로고 북엔드 소개: 3D 이미지, 글자별 크기와 역할, 소재 + 알림 신청 |
-| `next.html` | DROP 02 미리 보기 + 알림 신청 |
+| `next.html` | 준비 중인 물건 전체 + 알림 신청 (메뉴에는 없고 푸터 '출시 알림'에서 열림) |
 | `about.html` | 브랜드: 독서 루틴, 소재, 배송·교환 안내 |
 
 모든 페이지 공통:
@@ -27,11 +29,12 @@
 ## 고치는 법
 
 - 상품 이름·가격·설명: `assets/products.js` 한 곳만 고치면 모든 페이지에 반영됩니다.
+- 서재 소품 이름·설명·크기·색: `tools/desk.py`를 고친 뒤 `python3 tools/build.py` 실행. 이름과 한 줄 설명은 `assets/products.js`의 `ODOK_NEXT`에도 있으니 같이 고치세요.
 - 무료배송 기준: `assets/products.js` 맨 아래 `ODOK_FREE_SHIP`에 금액을 넣으세요.
 - 페이지 문구·공통 헤더/푸터: `tools/build.py`를 고친 뒤 `python3 tools/build.py` 실행.
 - 색·여백: `assets/style.css` 맨 위 색상 값.
 - `style.css`, `app.js`, `products.js`를 고쳤다면 `tools/build.py`의 `VER` 값도 바꾸고 다시 빌드하세요. 그래야 방문자에게 바로 보입니다.
-- 북엔드 사진: `assets/bookend/`의 같은 이름 파일을 실제 사진으로 바꾸고, 페이지의 '3D 이미지' 안내 문구를 지우세요.
+- 서재 소품·북엔드 사진: `assets/desk/`, `assets/bookend/`의 같은 이름 파일을 실제 사진으로 바꾸고, 페이지의 '3D 이미지' 안내 문구를 지우세요.
 
 ## 아직 채워야 할 것
 
@@ -42,7 +45,8 @@
 
 ## 알림 신청
 
-- `bookend.html`, `next.html`, `about.html`의 신청은 Supabase 프로젝트 `odok-studio`의 `signups` 테이블에 저장됩니다.
+- 신청은 Supabase 프로젝트 `odok-studio`의 `signups` 테이블에 저장됩니다.
+- 저장할 수 있는 `source`는 `bookend`, `next`, `about` 세 가지로 제한돼 있습니다. 홈과 서재 소품, 상품 상세의 신청은 `next`로 저장됩니다.
 - 신청자 보기: Supabase 대시보드 → Table Editor → `signup_list` (같은 주소의 중복 신청을 합친 목록, 한국 시간)
 - 홈페이지에 들어 있는 키는 공개용입니다. 신청 추가만 되고 목록 조회·수정·삭제는 막혀 있습니다. secret 키는 이 저장소에 올리지 마세요.
 - 개인정보 안내 문구는 `tools/build.py`의 `SIGNUP`에 있습니다. 바꾸면 `assets/app.js`의 `CONSENT_VERSION` 날짜도 바꾸세요.

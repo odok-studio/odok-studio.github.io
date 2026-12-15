@@ -21,6 +21,23 @@
     $$('[data-cart-count]').forEach(function (el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); });
   }
 
+  /* 주 메뉴에서 지금 보는 분류 표시 */
+  function markNav(cat) {
+    $$('#main-nav a').forEach(function (a) {
+      if (a.getAttribute('href').indexOf('shop.html') !== 0) return;
+      if (cat && a.getAttribute('href') === 'shop.html?cat=' + cat) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+  }
+
+  /* ---------- 준비 중인 물건 ---------- */
+  var SOON_NAMES = { DESK: '서재 소품', READ: '독서 도구', NOTE: '기록' };
+  function soonItem(n) {
+    var pic = n.img ? '<img class="coming-img" src="' + esc(n.img) + '" alt="" loading="lazy">' : '<div class="ph tone-paper"><span>스케치 준비 중</span></div>';
+    var body = pic + '<p class="card-meta"><span>' + (SOON_NAMES[n.cat] || '') + '</span><span class="soon">준비 중</span></p><b>' + esc(n.name) + '</b><span class="card-desc">' + esc(n.desc) + '</span>';
+    return '<li>' + (n.href ? '<a class="coming-link" href="' + esc(n.href) + '">' + body + '</a>' : body) + '</li>';
+  }
+
   /* ---------- 상품 카드 ---------- */
   var TONES = ['tone-sage', 'tone-stone', 'tone-paper', 'tone-oak', 'tone-stone'];
   function tone(p) { return p.best ? 'tone-ink' : TONES[P.indexOf(p) % TONES.length]; }
@@ -64,7 +81,8 @@
     };
     var chips = $$('.filters .chip');
     var search = $('[data-search]'), sortSel = $('[data-sort]'), resetBtn = $('[data-reset]');
-    var countEl = $('[data-result-count]'), titleEl = $('[data-shop-title]');
+    var countEl = $('[data-result-count]'), titleEl = $('[data-shop-title]'), introEl = $('[data-shop-intro]');
+    var soonEl = $('[data-soon]'), soonList = $('[data-soon-list]'), introAll = introEl ? introEl.textContent : '';
     if (search) search.value = state.q;
     if (sortSel) sortSel.value = state.sort;
 
@@ -84,7 +102,16 @@
       chips.forEach(function (c) { c.setAttribute('aria-pressed', String(c.getAttribute('data-cat') === state.cat)); });
       var catName = state.cat === 'all' ? '전체' : CATS[state.cat].name;
       if (countEl) countEl.textContent = catName + (q ? ' · "' + state.q.trim() + '" 검색' : '') + ' ' + list.length + '개';
-      if (titleEl) titleEl.textContent = state.cat === 'all' ? '전체 상품' : CATS[state.cat].name;
+      var title = state.cat === 'all' ? '전체 상품' : CATS[state.cat].name;
+      if (titleEl) titleEl.textContent = title;
+      if (introEl) introEl.textContent = (state.cat !== 'all' && CATS[state.cat].intro) || introAll;
+      document.title = title + ' | 오독';
+      markNav(state.cat);
+      if (soonEl) {
+        var soon = q ? [] : (window.ODOK_NEXT || []).filter(function (n) { return state.cat === 'all' ? n.cat !== 'DESK' : n.cat === state.cat.toUpperCase(); });
+        soonEl.hidden = !soon.length;
+        soonList.innerHTML = soon.map(soonItem).join('');
+      }
       var dirty = state.cat !== 'all' || q || state.sort !== 'rec';
       if (resetBtn) resetBtn.hidden = !dirty;
       var u = new URLSearchParams();
@@ -112,6 +139,7 @@
     var prev = P[(idx - 1 + P.length) % P.length], next = P[(idx + 1) % P.length];
     var cat = CATS[p.cat];
     document.title = p.name + ' | 오독';
+    markNav(p.cat);
     $('[data-crumb-cat]').innerHTML = '<a href="shop.html?cat=' + p.cat + '">' + cat.name + '</a>';
     $('[data-crumb-name]').textContent = p.name;
     var qty = 1;
@@ -181,13 +209,22 @@
       '<a href="product.html?id=' + next.id + '"><small>다음 상품</small><b>' + esc(next.name) + '</b></a>';
   }
 
-  /* 다음 드롭 목록 */
+  /* ---------- 서재 소품 상세: 색 고르기 ---------- */
+  $$('[data-colors]').forEach(function (box) {
+    var img = $('[data-color-img]', box), label = $('[data-color-name]', box), base = img.alt.split(',')[0];
+    $$('.swatch', box).forEach(function (b) {
+      b.addEventListener('click', function () {
+        $$('.swatch', box).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        img.src = b.getAttribute('data-img');
+        img.alt = base + ', ' + b.getAttribute('data-name');
+        label.textContent = b.getAttribute('data-name');
+      });
+    });
+  });
+
+  /* 준비 중인 물건 목록 */
   $$('[data-next]').forEach(function (el) {
-    el.innerHTML = (window.ODOK_NEXT || []).map(function (n) {
-      var pic = n.img ? '<img class="coming-img" src="' + esc(n.img) + '" alt="" loading="lazy">' : '<div class="ph tone-paper"><span>스케치 준비 중</span></div>';
-      var body = pic + '<p class="card-meta"><span>' + ({ DESK: '책상', READ: '독서 도구', NOTE: '기록' }[n.cat] || '') + '</span></p><b>' + esc(n.name) + '</b><span class="card-desc">' + esc(n.desc) + '</span>';
-      return '<li>' + (n.href ? '<a class="coming-link" href="' + esc(n.href) + '">' + body + '</a>' : body) + '</li>';
-    }).join('');
+    el.innerHTML = (window.ODOK_NEXT || []).map(soonItem).join('');
   });
 
   /* ---------- 담기 버튼 (목록 카드) ---------- */
