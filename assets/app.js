@@ -22,8 +22,8 @@
   }
 
   /* 주 메뉴에서 지금 보는 분류 표시 */
-  function markNav(cat, id) {
-    var want = id ? 'product.html?id=' + id : 'shop.html?cat=' + cat;
+  function markNav(cat) {
+    var want = 'shop.html?cat=' + cat;
     $$('#main-nav .group').forEach(function (g) {
       var mine = g.getAttribute('data-group') === cat;
       g.classList.toggle('has-current', mine);
@@ -57,8 +57,8 @@
   function card(p) {
     var cat = CATS[p.cat] || { name: '' };
     return '<article class="card">' +
-      '<a class="card-link" href="product.html?id=' + p.id + '">' +
-      '<div class="ph ' + tone(p) + '"><span>사진 준비 중</span></div>' +
+      '<a class="card-link" href="' + p.id + '.html">' +
+      (p.img ? '<img class="card-img" src="' + p.img + '" alt="" width="1200" height="900" loading="lazy">' : '<div class="ph ' + tone(p) + '"><span>사진 준비 중</span></div>') +
       '<p class="card-meta"><span>' + esc(cat.name) + '</span>' + (p.best ? '<span class="pick">오독이 고른 세트</span>' : '') + '</p>' +
       '<h3>' + esc(p.name) + '</h3><p class="card-desc">' + esc(p.desc) + '</p></a>' +
       '<div class="card-foot"><span class="price">' + won(p.price) + '</span>' +
@@ -143,44 +143,11 @@
     apply();
   }
 
-  /* ---------- 상품 상세 ---------- */
-  var detail = $('[data-detail]');
-  if (detail) {
-    var id = new URLSearchParams(location.search).get('id');
-    var p = byId(id) || P[0];
-    var idx = P.indexOf(p);
-    var prev = P[(idx - 1 + P.length) % P.length], next = P[(idx + 1) % P.length];
-    var cat = CATS[p.cat];
-    document.title = p.name + ' | 오독';
-    markNav(p.cat, p.id);
-    $('[data-crumb-cat]').innerHTML = '<a href="shop.html?cat=' + p.cat + '">' + cat.name + '</a>';
-    $('[data-crumb-name]').textContent = p.name;
+  /* ---------- 상품 상세: 수량, 담기, 바로 구매 (사진과 글은 tools/goods.py) ---------- */
+  var detail = $('[data-buy]'), p = detail && byId(detail.getAttribute('data-buy'));
+  if (p) {
     var qty = 1;
-    var shots = ['대표 사진', '디테일 컷', '사용 컷', '패키지'];
-    detail.innerHTML =
-      '<div class="detail-media"><div class="ph main-ph ' + tone(p) + '" data-main aria-live="polite"><span>' + esc(p.name) + ' · 대표 사진 (준비 중)</span></div>' +
-      '<div class="thumbs" role="group" aria-label="사진 고르기">' + shots.map(function (s, i) {
-        return '<button type="button" class="thumb" data-shot="' + esc(s) + '" aria-pressed="' + (i === 0) + '">' + esc(s) + '</button>';
-      }).join('') + '</div></div>' +
-      '<div class="detail-info">' +
-      '<p class="card-meta"><span>' + esc(cat.name) + '</span>' + (p.best ? '<span class="pick">오독이 고른 세트</span>' : '') + '</p>' +
-      '<h1>' + esc(p.name) + '</h1><p class="desc">' + esc(p.desc) + '</p>' +
-      '<span class="price">' + won(p.price) + '</span>' +
-      '<ul class="points">' + p.points.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
-      '<div class="buy-row" data-buy-row><div class="qty" role="group" aria-label="수량"><button type="button" data-q="-1" aria-label="수량 빼기" disabled>−</button><output data-qty aria-live="polite">1</output><button type="button" data-q="1" aria-label="수량 더하기">+</button></div>' +
-      '<button type="button" class="btn btn-dark" data-add-detail>장바구니 담기</button>' +
-      '<button type="button" class="btn btn-line" data-buy-now>바로 구매</button></div>' +
-      '<span class="line-total" data-line-total>합계 ' + won(p.price) + '</span>' +
-      '<p class="ship-note" style="margin:0">' + shipText() + '</p>' +
-      '</div>';
-
-    var mainPh = $('[data-main]', detail);
-    $$('.thumb', detail).forEach(function (t) {
-      t.addEventListener('click', function () {
-        $$('.thumb', detail).forEach(function (x) { x.setAttribute('aria-pressed', String(x === t)); });
-        mainPh.firstChild.textContent = p.name + ' · ' + t.getAttribute('data-shot') + ' (준비 중)';
-      });
-    });
+    $('[data-ship-text]', detail).textContent = shipText();
     function setQ(v) {
       qty = Math.max(1, Math.min(99, v));
       $('[data-qty]', detail).textContent = qty;
@@ -213,16 +180,9 @@
         document.body.classList.toggle('has-buy-bar', hidden);
       }).observe(buyRow);
     }
-
-    var pair = $('[data-pair]');
-    if (pair) pair.innerHTML = p.pair.map(byId).filter(Boolean).map(card).join('');
-    var pager = $('[data-pager]');
-    if (pager) pager.innerHTML =
-      '<a href="product.html?id=' + prev.id + '"><small>이전 상품</small><b>' + esc(prev.name) + '</b></a>' +
-      '<a href="product.html?id=' + next.id + '"><small>다음 상품</small><b>' + esc(next.name) + '</b></a>';
   }
 
-  /* ---------- 서재 소품 상세: 사진과 색 고르기 ---------- */
+  /* ---------- 상세 페이지: 사진과 색 고르기 ---------- */
   $$('[data-colors]').forEach(function (box) {
     var img = $('[data-color-img]', box), label = $('[data-color-name]', box), base = img.alt.split(',')[0];
     var shots = $$('.shot', box), mainShot = $('[data-shot-main]', box);
@@ -288,8 +248,8 @@
     for (var k in c) {
       var p = byId(k); if (!p) continue;
       total += p.price * c[k];
-      html += '<div class="line"><div class="ph ' + tone(p) + '"></div><div class="line-info">' +
-        '<a href="product.html?id=' + p.id + '">' + esc(p.name) + '</a><small>' + won(p.price) + ' · ' + c[k] + '개 = ' + won(p.price * c[k]) + '</small>' +
+      html += '<div class="line">' + (p.img ? '<img class="line-img" src="' + p.img + '" alt="">' : '<div class="ph ' + tone(p) + '"></div>') + '<div class="line-info">' +
+        '<a href="' + p.id + '.html">' + esc(p.name) + '</a><small>' + won(p.price) + ' · ' + c[k] + '개 = ' + won(p.price * c[k]) + '</small>' +
         '<div class="line-ctrl"><div class="qty" role="group" aria-label="' + esc(p.name) + ' 수량">' +
         '<button type="button" data-line="' + p.id + '" data-d="-1" aria-label="' + esc(p.name) + ' 수량 빼기">−</button><output>' + c[k] + '</output>' +
         '<button type="button" data-line="' + p.id + '" data-d="1" aria-label="' + esc(p.name) + ' 수량 더하기">+</button></div>' +

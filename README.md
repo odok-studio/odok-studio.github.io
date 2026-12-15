@@ -12,7 +12,8 @@
 | `desk.html` | 서재 소품 목록 (준비 중) + 알림 신청 |
 | `weight.html` `clock.html` `cup.html` `tray.html` `stand.html` | 오독 문진·시계·펜꽂이·트레이·문장꽂이 상세: 사진·색 고르기, 쓰는 장면, 디테일, 쓰는 법, 치수 그림, 만드는 과정, 관리, 자주 묻는 질문 + 알림 신청 |
 | `shop.html` | 전체 상품 + 분류 필터 (`shop.html?cat=note` 처럼 주소로도 열림. 메뉴의 독서 도구·기록·선물 세트가 이 주소) + 분류별 준비 중인 물건 |
-| `product.html?id=…` | 상품 상세: 수량, 담기, 바로 구매, 같이 쓰면 좋은 상품, 이전·다음 상품 |
+| `book-clip.html` `progress-mark.html` `book-tracker.html` `memo-pad.html` `sticker-pack.html` `reading-kit.html` | 첫 드롭 상품 상세: 사진 고르기, 수량·담기·바로 구매, 쓰는 장면, 디테일, 쓰는 법, 치수·앞뒷면 그림, 관리, 자주 묻는 질문, 같이 쓰면 좋은 상품 |
+| `product.html` | 예전 상품 주소(`product.html?id=…`)로 들어온 사람을 새 페이지로 보냄 |
 | `bookend.html` | 로고 북엔드 소개: 3D 이미지, 글자별 크기와 역할, 소재 + 알림 신청 |
 | `next.html` | 준비 중인 물건 전체 + 알림 신청 (메뉴에는 없고 푸터 '출시 알림'에서 열림) |
 | `about.html` | 브랜드: 독서 루틴, 소재, 배송·교환 안내 |
@@ -29,17 +30,19 @@
 
 ## 고치는 법
 
-- 상품 이름·가격·설명: `assets/products.js` 한 곳만 고치면 모든 페이지에 반영됩니다.
+- 첫 드롭 상품 이름·가격·한 줄 설명: `assets/products.js`를 고친 뒤 `python3 tools/build.py` 실행. 이름을 바꾸면 `tools/build.py`의 `NAV`도 고치세요.
+- 첫 드롭 상품 상세 글·크기·사진 목록: `tools/goods.py`를 고친 뒤 빌드. 북클립·책갈피 치수 그림은 `tools/drawings.py`의 `CLIP`, `MARK`에 있습니다. 낱개 가격을 바꾸면 독서 기록 키트의 '따로 사면' 금액과 구성 표도 같이 고치세요.
+- 새 상품: `assets/products.js`와 `tools/goods.py`에 같은 id로 추가하고 `NAV`에 넣은 뒤 빌드하면 `id.html` 페이지가 생깁니다.
 - 서재 소품 이름·설명·크기·색: `tools/desk.py`를 고친 뒤 `python3 tools/build.py` 실행. 상세 페이지 글도 모두 여기에 있습니다. 크기를 바꾸면 치수 그림 `tools/drawings.py`도 고치세요. 이름과 한 줄 설명은 `assets/products.js`의 `ODOK_NEXT`에도 있으니 같이 고치세요.
 - 무료배송 기준: `assets/products.js` 맨 아래 `ODOK_FREE_SHIP`에 금액을 넣으세요.
 - 페이지 문구·공통 헤더/푸터: `tools/build.py`를 고친 뒤 `python3 tools/build.py` 실행.
 - 색·여백: `assets/style.css` 맨 위 색상 값.
 - `style.css`, `app.js`, `products.js`를 고쳤다면 `tools/build.py`의 `VER` 값도 바꾸고 다시 빌드하세요. 그래야 방문자에게 바로 보입니다.
-- 서재 소품·북엔드 사진: `assets/desk/`, `assets/bookend/`의 같은 이름 파일을 실제 사진으로 바꾸고, 페이지의 '3D 이미지' 안내 문구를 지우세요.
+- 상품 사진: `assets/goods/`(첫 드롭), `assets/desk/`(서재 소품), `assets/bookend/`의 같은 이름 파일을 실제 사진으로 바꾸고, 페이지의 '3D 이미지' 안내 문구를 지우세요.
 
 ## 아직 채워야 할 것
 
-- 제품·대표 컷 사진 (지금은 노란 빈 칸)
+- 실제 제품 사진 (지금은 모두 3D 이미지)
 - 사업자 정보, 배송·교환 안내의 `[ ]` 부분
 - 주문하기(결제) 연결: 지금은 안내 문구만 나옵니다
 - 푸터의 이용약관·개인정보처리방침 페이지: 지금은 빈 링크입니다

@@ -150,8 +150,8 @@ def grid(pages=None, first=0):
     return '<div class="grid">\n' + "\n".join(card(d, i >= first) for i, d in enumerate(items)) + "\n</div>"
 
 
-def picture(name, alt, w=1200, h=900, cls=""):
-    return f'<img src="assets/desk/{name}" alt="{alt}" width="{w}" height="{h}" loading="lazy"{cls}>'
+def picture(name, alt, w=1200, h=900, folder="desk"):
+    return f'<img src="assets/{folder}/{name}" alt="{alt}" width="{w}" height="{h}" loading="lazy">'
 
 
 def detail_body(d, signup):

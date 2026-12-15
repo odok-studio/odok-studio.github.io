@@ -32,7 +32,7 @@ def logo_mono(cx, cy, w, color):
 
 def fig(box, body, cap, label):
     """box = 왼쪽, 위, 너비, 높이. y는 아래가 0, 위가 음수"""
-    size = {"240": 10, "346": 12}.get(box.split()[2], 8)  # 넓은 그림은 휴대폰에서도 읽히게 글자를 키움
+    size = {"240": 10, "346": 12, "160": 7, "190": 8}.get(box.split()[2], 8)  # 넓은 그림은 휴대폰에서도 읽히게 글자를 키움
     return f'<figure class="draw"><svg viewBox="{box}" style="--fs:{size}px" role="img" aria-label="{label}">{body}</svg><figcaption>{cap}</figcaption></figure>'
 
 
@@ -71,3 +71,26 @@ DRAWINGS = {
             + dim_h(-22, 22, 13, "4.4 cm"), "옆에서 본 모습. 왼쪽이 앞이에요.", "옆에서 본 오독 문장꽂이. 폭 4.4cm, 홈은 70도로 기울어짐"),
     ]),
 }
+
+
+# ---------- 첫 드롭 상품 ----------
+OAK, OAK_D, ALU = "#D9BE95", "#B8946A", "#C9C8C3"
+
+CLIP = "\n".join([
+    fig("-80 -34 160 74", f'<path d="M-55 -10H55A10 10 0 0 1 55 10H12.1A13 13 0 0 0 -12.1 10H-55A10 10 0 0 1 -55 -10Z" fill="{OAK}" stroke="{OAK_D}" stroke-width=".5"/>' + logo_mono(0, -5, 20, G)
+        + dim_h(-65, 65, 18, "13 cm", 2) + dim_v(70, -10, 10, "", 2) + '<text x="70" y="-14" text-anchor="middle">2 cm</text>', "위에서 본 모습. 파인 쪽이 책 안으로 들어가요.", "위에서 본 원목 북클립. 길이 13cm, 폭 2cm"),
+    fig("-80 -34 160 74", f'<g transform="translate(0 16) scale(2.6)"><path d="M-9 0H8.8A1.2 1.2 0 0 0 10 -1.2V-8.8A1.2 1.2 0 0 0 8.8 -10H-8.8A1.2 1.2 0 0 0 -10 -8.8V-5.8H3V-4.2H-10V-1.2A1.2 1.2 0 0 0 -8.8 0Z" fill="{OAK}" stroke="{OAK_D}" stroke-width=".25"/><path d="M-27 -5.4H2.6M-27 -5H2.6M-27 -4.6H2.6" stroke="#7F8C80" stroke-width=".16"/></g>'
+        + dim_h(-26, 7.8, 22, "틈 깊이 1.3 cm", 2) + dim_v(34, -10, 16, "1 cm", 2), "옆에서 본 모습. 왼쪽 틈으로 종이가 들어가요.", "옆에서 본 원목 북클립. 두께 1cm, 종이 틈 깊이 1.3cm"),
+])
+
+
+def _scale(step, n, big):
+    return "".join(f'<path d="M{4 + i * step} 0v{5.2 if i % big == 0 else 3.8 if i % (big // 2) == 0 else 2.6}" stroke="{G}" stroke-width=".3"/>' for i in range(n + 1))
+
+
+_bar = f'<path fill-rule="evenodd" d="M0 0H158A10 10 0 0 1 158 20H0ZM159.7 10a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0Z" fill="{ALU}" stroke="#9C9B95" stroke-width=".3"/>'
+MARK = "\n".join([
+    fig("-8 -12 190 54", _bar + _scale(3, 50, 5) + "".join(f'<text x="{4 + i * 15}" y="11" text-anchor="middle" style="font-size:4.6px">{i * 10}</text>' for i in range(11)) + f'<rect x="59.5" y="-1" width="9" height="22" rx="1" fill="{S}"/>'
+        + dim_h(0, 168, 27, "16.8 cm", 2) + dim_v(172, 0, 20, "", 2) + '<text x="172" y="-4" text-anchor="middle">2 cm</text>', "앞면. 고리를 읽은 만큼 옮겨요.", "진도 눈금 책갈피 앞면. 0부터 100까지 눈금과 세이지색 고리, 길이 16.8cm, 폭 2cm"),
+    fig("-8 -12 190 54", _bar + _scale(1, 150, 10) + "".join(f'<text x="{4 + i * 10}" y="11" text-anchor="middle" style="font-size:4.6px">{i}</text>' for i in range(16)) + dim_h(4, 154, 27, "15 cm 자", 2), "뒷면. 1mm 간격 자예요.", "진도 눈금 책갈피 뒷면. 15cm 자"),
+])

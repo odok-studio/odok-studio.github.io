@@ -8,18 +8,19 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 from desk import DESK, NOTE_3D, detail_body, grid as desk_grid  # noqa: E402
+from goods import GOODS, body as goods_body, read_products  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
 # style.css·app.js·products.js를 고치면 이 값을 바꾸세요. 방문자 브라우저가 새 파일을 바로 받습니다.
-VER = "20261215f"
+VER = "20261215g"
 
 # 왼쪽 메뉴: (묶음 이름, 표시 이름, [(주소, 하위 메뉴 이름), …]). 위에서부터 이 순서대로 보입니다.
 NAV = [
     ("desk", "서재 소품", [("desk.html", "전체 보기")] + [(d["page"], d["name"]) for d in DESK]),
-    ("read", "독서 도구", [("shop.html?cat=read", "전체 보기"), ("product.html?id=book-clip", "원목 북클립"), ("product.html?id=progress-mark", "진도 눈금 책갈피")]),
-    ("note", "기록", [("shop.html?cat=note", "전체 보기"), ("product.html?id=book-tracker", "북트래커 책갈피"), ("product.html?id=memo-pad", "한 줄 감상 떡메모지"), ("product.html?id=sticker-pack", "문장 스티커팩")]),
-    ("set", "선물 세트", [("shop.html?cat=set", "전체 보기"), ("product.html?id=reading-kit", "독서 기록 키트")]),
+    ("read", "독서 도구", [("shop.html?cat=read", "전체 보기"), ("book-clip.html", "원목 북클립"), ("progress-mark.html", "진도 눈금 책갈피")]),
+    ("note", "기록", [("shop.html?cat=note", "전체 보기"), ("book-tracker.html", "북트래커 책갈피"), ("memo-pad.html", "한 줄 감상 떡메모지"), ("sticker-pack.html", "문장 스티커팩")]),
+    ("set", "선물 세트", [("shop.html?cat=set", "전체 보기"), ("reading-kit.html", "독서 기록 키트")]),
     ("about", "오독 이야기", [("about.html", "하루 20분 이야기"), ("about.html#routine", "읽는 순서"), ("about.html#materials", "소재"), ("about.html#help", "배송 · 교환")]),
 ]
 
@@ -42,7 +43,7 @@ HEAD = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title}</title>
+<title>{title}</title>{robots}
 <meta name="description" content="{desc}">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
@@ -159,8 +160,8 @@ LETTER_LIST = "\n".join(
 # 읽는 순서 (홈과 오독 이야기에 같이 쓰임)
 STEPS = """<ol class="steps steps-4">
 <li><span class="n" aria-hidden="true">1</span><b>세워 둔다</b><span>읽을 책을 눈에 보이는 곳에 세워요. 손이 먼저 가는 자리가 생겨요.</span><a class="text-link" href="bookend.html">로고 북엔드</a></li>
-<li><span class="n" aria-hidden="true">2</span><b>펼쳐 둔다</b><span>읽던 페이지를 북클립으로 펼쳐 두면, 앉는 순간 바로 이어 읽게 돼요.</span><a class="text-link" href="product.html?id=book-clip">원목 북클립</a></li>
-<li><span class="n" aria-hidden="true">3</span><b>표시한다</b><span>진도 눈금 책갈피로 오늘 어디까지 왔는지 한눈에 봐요.</span><a class="text-link" href="product.html?id=progress-mark">진도 눈금 책갈피</a></li>
+<li><span class="n" aria-hidden="true">2</span><b>펼쳐 둔다</b><span>읽던 페이지를 북클립으로 펼쳐 두면, 앉는 순간 바로 이어 읽게 돼요.</span><a class="text-link" href="book-clip.html">원목 북클립</a></li>
+<li><span class="n" aria-hidden="true">3</span><b>표시한다</b><span>진도 눈금 책갈피로 오늘 어디까지 왔는지 한눈에 봐요.</span><a class="text-link" href="progress-mark.html">진도 눈금 책갈피</a></li>
 <li><span class="n" aria-hidden="true">4</span><b>한 줄 남긴다</b><span>북트래커와 떡메모지에 날짜와 한 줄 감상을 적어 꽂아 둬요.</span><a class="text-link" href="shop.html?cat=note">기록 문구</a></li>
 </ol>"""
 
@@ -256,19 +257,15 @@ body="""
 </div>
 """),
 
-"product.html": dict(
-title="상품 상세 | 오독",
+"product.html": dict(  # 예전 주소(product.html?id=…)로 들어온 사람을 새 페이지로 보냄
+title="상품 | 오독",
 desc="오독 상품 상세",
+noindex=True,
 body="""
 <div class="wrap">
-<nav class="crumbs" aria-label="현재 위치"><a href="index.html">홈</a><span>/</span><a href="shop.html">상품</a><span>/</span><span data-crumb-cat></span><span>/</span><span data-crumb-name></span></nav>
-<div class="detail" data-detail></div>
-<section class="section">
-<div class="section-head"><h2>같이 쓰면 좋아요</h2><a class="text-link" href="shop.html">전체 상품</a></div>
-<div class="grid" data-pair></div>
-</section>
-<nav class="pager" data-pager aria-label="다른 상품"></nav>
+<div class="page-head"><h1 class="page-title">상품 페이지로 옮기고 있어요</h1><p>바로 열리지 않으면 <a class="text-link" href="shop.html">전체 상품</a>에서 골라 주세요.</p></div>
 </div>
+<script>(function(){var id=new URLSearchParams(location.search).get("id");location.replace(/^(""" + "|".join(GOODS) + """)$/.test(id)?id+".html":"shop.html")})()</script>
 """),
 
 "bookend.html": dict(
@@ -377,9 +374,13 @@ for d in DESK:
         PAGES[d["page"]] = dict(title=f'{d["name"]} | 오독', desc=d["desc"] + ". 지금은 샘플을 준비하고 있어요.", og="assets/desk/" + d["img"], body=detail_body(d, SIGNUP))
 
 
+for pid, p in read_products().items():
+    PAGES[pid + ".html"] = dict(title=f'{p["name"]} | 오독', desc=p["desc"] + ".", og=f'assets/goods/{GOODS[pid]["key"]}-main.jpg', body=goods_body(pid, p))
+
+
 def build():
     for name, page in PAGES.items():
-        html = HEAD.format(title=page["title"], desc=page["desc"], nav=nav_html(name), ver=VER, og=page.get("og", "assets/logo/og-image.png")) + page["body"] + FOOT.replace("{ver}", VER)
+        html = HEAD.format(title=page["title"], desc=page["desc"], nav=nav_html(name), ver=VER, robots='\n<meta name="robots" content="noindex">' if page.get("noindex") else "", og=page.get("og", "assets/logo/og-image.png")) + page["body"] + FOOT.replace("{ver}", VER)
         (ROOT / name).write_text(html, encoding="utf-8")
         print("built", name)
 

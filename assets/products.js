@@ -1,4 +1,4 @@
-// 상품 데이터: 이름·가격·설명을 바꾸려면 여기만 고치면 모든 페이지에 반영됩니다.
+// 상품 데이터: 이름·가격·한 줄 설명은 여기서 고친 뒤 python3 tools/build.py 를 실행하세요. 상세 페이지의 긴 설명은 tools/goods.py에 있어요.
 window.ODOK_CATS = {
   read: { name: '독서 도구', en: 'READ', intro: '펼쳐 두고, 표시하고, 들고 다니는 데 쓰는 물건들이에요.' },
   note: { name: '기록', en: 'NOTE', intro: '읽은 날짜와 마음에 남은 문장을 적어 두는 종이들이에요.' },
@@ -7,40 +7,28 @@ window.ODOK_CATS = {
 
 window.ODOK_PRODUCTS = [
   {
-    id: 'book-tracker', cat: 'note', name: '북트래커 책갈피', price: 4500,
-    desc: '읽은 날짜와 쪽수를 적는 칸이 있는 종이 책갈피',
-    points: ['날짜·쪽수·한 줄 메모 칸', '두꺼운 지류라 책 사이에서 구겨지지 않아요', '크기 [가로×세로 mm]'],
-    pair: ['reading-kit', 'progress-mark', 'memo-pad']
+    id: 'book-tracker', cat: 'note', name: '북트래커 책갈피', price: 4500, img: 'assets/goods/tracker-main.jpg',
+    desc: '20분마다 한 칸씩 칠하고 한 줄을 적는 종이 책갈피 10장'
   },
   {
-    id: 'memo-pad', cat: 'note', name: '한 줄 감상 떡메모지', price: 5000,
-    desc: '하루 한 장, 날짜와 한 줄 감상을 남기는 100매 메모지',
-    points: ['100매', '한 장씩 뜯어 책 사이에 꽂아 두기 좋아요', '크기 [가로×세로 mm]'],
-    pair: ['book-tracker', 'sticker-pack', 'reading-kit']
+    id: 'memo-pad', cat: 'note', name: '한 줄 감상 떡메모지', price: 5000, img: 'assets/goods/memo-main.jpg',
+    desc: '하루 한 장, 날짜와 한 줄 감상을 남기는 100매 메모지'
   },
   {
-    id: 'sticker-pack', cat: 'note', name: '문장 스티커팩', price: 5000,
-    desc: '책 귀퉁이나 노트에 붙였다 떼는 리무버블 문장 스티커',
-    points: ['다시 떼어 붙이는 리무버블 스티커', '독서 기록에 쓰기 좋은 문장 구성', '수량 [장 수]'],
-    pair: ['memo-pad', 'book-tracker', 'reading-kit']
+    id: 'sticker-pack', cat: 'note', name: '문장 스티커팩', price: 5000, img: 'assets/goods/sticker-main.jpg',
+    desc: '다시 볼 곳을 표시하는, 붙였다 떼는 스티커 120개'
   },
   {
-    id: 'book-clip', cat: 'read', name: '원목 북클립', price: 9000,
-    desc: '펼친 페이지가 넘어가지 않게 잡아 주는 오크 클립',
-    points: ['밝은 오크 원목', '모서리를 둥글게 깎아 책장이 상하지 않아요', '크기 [mm]'],
-    pair: ['progress-mark', 'book-tracker', 'reading-kit']
+    id: 'book-clip', cat: 'read', name: '원목 북클립', price: 9000, img: 'assets/goods/clip-main.jpg',
+    desc: '펼친 페이지가 넘어가지 않게 잡아 주는 오크 클립'
   },
   {
-    id: 'progress-mark', cat: 'read', name: '진도 눈금 책갈피', price: 16000,
-    desc: '어디까지 읽었는지 눈금으로 보이는 무광 알루미늄 책갈피',
-    points: ['무광 알루미늄, 가볍고 녹슬지 않아요', '눈금으로 오늘 읽은 양이 보여요', '크기 [mm]'],
-    pair: ['book-clip', 'book-tracker', 'reading-kit']
+    id: 'progress-mark', cat: 'read', name: '진도 눈금 책갈피', price: 16000, img: 'assets/goods/mark-main.jpg',
+    desc: '읽은 만큼 고리를 옮기고, 뒤집으면 자가 되는 알루미늄 책갈피'
   },
   {
-    id: 'reading-kit', cat: 'set', name: '독서 기록 키트', price: 19000, best: true,
-    desc: '북트래커 · 책갈피 · 스티커를 한 박스에. 선물용으로도 좋아요',
-    points: ['북트래커 책갈피 + 한 줄 감상 떡메모지 + 문장 스티커팩', '선물 상자 포장', '구성은 [확정 예정]'],
-    pair: ['progress-mark', 'book-clip', 'book-tracker']
+    id: 'reading-kit', cat: 'set', name: '독서 기록 키트', price: 19000, best: true, img: 'assets/goods/kit-main.jpg',
+    desc: '북클립, 북트래커, 떡메모지, 스티커를 한 상자에 담은 선물'
   }
 ];
 
