@@ -22,15 +22,17 @@
   }
 
   /* ---------- 상품 카드 ---------- */
+  var TONES = ['tone-sage', 'tone-stone', 'tone-paper', 'tone-oak', 'tone-stone'];
+  function tone(p) { return p.best ? 'tone-ink' : TONES[P.indexOf(p) % TONES.length]; }
   function card(p) {
-    var cat = CATS[p.cat] || { en: '' };
+    var cat = CATS[p.cat] || { name: '' };
     return '<article class="card">' +
       '<a class="card-link" href="product.html?id=' + p.id + '">' +
-      '<div class="ph' + (p.best ? ' dark' : '') + '">' + esc(p.name) + ' 사진</div>' +
-      '<div class="tags"><span>' + cat.en + '</span>' + (p.best ? '<span class="hl">대표 세트</span>' : '') + '</div>' +
-      '<h3>' + esc(p.name) + '</h3><p>' + esc(p.desc) + '</p></a>' +
+      '<div class="ph ' + tone(p) + '"><span>사진 준비 중</span></div>' +
+      '<p class="card-meta"><span>' + esc(cat.name) + '</span>' + (p.best ? '<span class="pick">오독이 고른 세트</span>' : '') + '</p>' +
+      '<h3>' + esc(p.name) + '</h3><p class="card-desc">' + esc(p.desc) + '</p></a>' +
       '<div class="card-foot"><span class="price">' + won(p.price) + '</span>' +
-      '<button type="button" class="btn btn-dark btn-sm" data-add="' + p.id + '" aria-label="' + esc(p.name) + ' 장바구니에 담기">담기</button></div>' +
+      '<button type="button" class="btn btn-line btn-sm" data-add="' + p.id + '" aria-label="' + esc(p.name) + ' 장바구니에 담기">담기</button></div>' +
       '</article>';
   }
 
@@ -39,7 +41,7 @@
     if (!btn) return;
     var orig = btn.getAttribute('data-label') || btn.textContent;
     btn.setAttribute('data-label', orig);
-    btn.textContent = label || '담았어요 ✓';
+    btn.textContent = label || '담았어요';
     btn.classList.add('is-added');
     clearTimeout(btn._t);
     btn._t = setTimeout(function () { btn.textContent = orig; btn.classList.remove('is-added'); }, 1600);
@@ -115,15 +117,15 @@
     var qty = 1;
     var shots = ['대표 사진', '디테일 컷', '사용 컷', '패키지'];
     detail.innerHTML =
-      '<div class="detail-media"><div class="ph main-ph' + (p.best ? ' dark' : '') + '" data-main aria-live="polite">' + esc(p.name) + ' · 대표 사진</div>' +
+      '<div class="detail-media"><div class="ph main-ph ' + tone(p) + '" data-main aria-live="polite"><span>' + esc(p.name) + ' · 대표 사진 (준비 중)</span></div>' +
       '<div class="thumbs" role="group" aria-label="사진 고르기">' + shots.map(function (s, i) {
         return '<button type="button" class="thumb" data-shot="' + esc(s) + '" aria-pressed="' + (i === 0) + '">' + esc(s) + '</button>';
       }).join('') + '</div></div>' +
       '<div class="detail-info">' +
-      '<div class="tags"><span>' + cat.en + '</span>' + (p.best ? '<span class="hl">대표 세트</span>' : '') + '</div>' +
+      '<p class="card-meta"><span>' + esc(cat.name) + '</span>' + (p.best ? '<span class="pick">오독이 고른 세트</span>' : '') + '</p>' +
       '<h1>' + esc(p.name) + '</h1><p class="desc">' + esc(p.desc) + '</p>' +
       '<span class="price">' + won(p.price) + '</span>' +
-      '<ul>' + p.points.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+      '<ul class="points">' + p.points.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
       '<div class="buy-row" data-buy-row><div class="qty" role="group" aria-label="수량"><button type="button" data-q="-1" aria-label="수량 빼기" disabled>−</button><output data-qty aria-live="polite">1</output><button type="button" data-q="1" aria-label="수량 더하기">+</button></div>' +
       '<button type="button" class="btn btn-dark" data-add-detail>장바구니 담기</button>' +
       '<button type="button" class="btn btn-line" data-buy-now>바로 구매</button></div>' +
@@ -135,7 +137,7 @@
     $$('.thumb', detail).forEach(function (t) {
       t.addEventListener('click', function () {
         $$('.thumb', detail).forEach(function (x) { x.setAttribute('aria-pressed', String(x === t)); });
-        mainPh.textContent = p.name + ' · ' + t.getAttribute('data-shot');
+        mainPh.firstChild.textContent = p.name + ' · ' + t.getAttribute('data-shot') + ' (준비 중)';
       });
     });
     function setQ(v) {
@@ -175,14 +177,14 @@
     if (pair) pair.innerHTML = p.pair.map(byId).filter(Boolean).map(card).join('');
     var pager = $('[data-pager]');
     if (pager) pager.innerHTML =
-      '<a href="product.html?id=' + prev.id + '"><small>← 이전 상품</small><b>' + esc(prev.name) + '</b></a>' +
-      '<a href="product.html?id=' + next.id + '"><small>다음 상품 →</small><b>' + esc(next.name) + '</b></a>';
+      '<a href="product.html?id=' + prev.id + '"><small>이전 상품</small><b>' + esc(prev.name) + '</b></a>' +
+      '<a href="product.html?id=' + next.id + '"><small>다음 상품</small><b>' + esc(next.name) + '</b></a>';
   }
 
   /* 다음 드롭 목록 */
   $$('[data-next]').forEach(function (el) {
     el.innerHTML = (window.ODOK_NEXT || []).map(function (n) {
-      return '<li><div class="ph">' + esc(n.name) + '</div><span class="label">' + n.cat + '</span><b>' + esc(n.name) + '</b><span style="font-size:15px;color:var(--text)">' + esc(n.desc) + '</span></li>';
+      return '<li><div class="ph tone-paper"><span>스케치 준비 중</span></div><p class="card-meta"><span>' + ({ DESK: '책상', READ: '독서 도구', NOTE: '기록' }[n.cat] || '') + '</span></p><b>' + esc(n.name) + '</b><span class="card-desc">' + esc(n.desc) + '</span></li>';
     }).join('');
   });
 
@@ -224,14 +226,14 @@
     for (var k in c) {
       var p = byId(k); if (!p) continue;
       total += p.price * c[k];
-      html += '<div class="line"><div class="ph' + (p.best ? ' dark' : '') + '">' + esc(p.name) + '</div><div class="line-info">' +
+      html += '<div class="line"><div class="ph ' + tone(p) + '"></div><div class="line-info">' +
         '<a href="product.html?id=' + p.id + '">' + esc(p.name) + '</a><small>' + won(p.price) + ' · ' + c[k] + '개 = ' + won(p.price * c[k]) + '</small>' +
         '<div class="line-ctrl"><div class="qty" role="group" aria-label="' + esc(p.name) + ' 수량">' +
         '<button type="button" data-line="' + p.id + '" data-d="-1" aria-label="' + esc(p.name) + ' 수량 빼기">−</button><output>' + c[k] + '</output>' +
         '<button type="button" data-line="' + p.id + '" data-d="1" aria-label="' + esc(p.name) + ' 수량 더하기">+</button></div>' +
         '<button type="button" class="remove" data-remove="' + p.id + '" aria-label="' + esc(p.name) + ' 삭제">삭제</button></div></div></div>';
     }
-    body.innerHTML = html || '<div class="empty"><b>장바구니가 비어 있어요</b><span>마음에 드는 독서 도구를 담아 보세요.</span><a class="btn btn-dark btn-sm" href="shop.html">상품 보러 가기</a></div>';
+    body.innerHTML = html || '<div class="empty"><b>장바구니가 비어 있어요</b><span>책상 위에 둘 물건을 하나 골라 보세요.</span><a class="btn btn-dark btn-sm" href="shop.html">상품 보기</a></div>';
     $('[data-total]', drawer).textContent = won(total);
     $('[data-ship]', drawer).textContent = shipText(total);
     var f = window.ODOK_FREE_SHIP, prog = $('[data-ship-progress]', drawer);
@@ -324,13 +326,14 @@
   function closeMenu(returnFocus) {
     if (!nav || !nav.classList.contains('open')) return;
     nav.classList.remove('open');
-    if (menuBtn) { menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.setAttribute('aria-label', '메뉴 열기'); if (returnFocus) menuBtn.focus(); }
+    if (menuBtn) { menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.setAttribute('aria-label', '메뉴 열기'); menuBtn.textContent = '메뉴'; if (returnFocus) menuBtn.focus(); }
   }
   if (menuBtn) menuBtn.addEventListener('click', function () {
     var open = !nav.classList.contains('open');
     nav.classList.toggle('open', open);
     menuBtn.setAttribute('aria-expanded', String(open));
     menuBtn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+    menuBtn.textContent = open ? '닫기' : '메뉴';
     if (open) { var a = $('a', nav); if (a) a.focus(); }
   });
   if (nav) nav.addEventListener('keydown', function (e) { if (nav.classList.contains('open')) trap(nav, e); });
