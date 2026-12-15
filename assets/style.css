@@ -421,6 +421,9 @@ body.has-buy-bar .to-top{bottom:96px}
 .story:nth-child(even) .photo{order:2}
 .story h3{margin:0 0 14px;font-size:clamp(24px,2.3vw,30px);font-weight:800;line-height:1.35;letter-spacing:-.012em}
 .story p{margin:0;max-width:500px;line-height:1.8}
+.closeups{list-style:none;margin:72px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 24px}
+.closeups h3{margin:20px 0 8px;font-size:var(--fs-t);font-weight:800;line-height:1.35}
+.closeups p{margin:0;max-width:480px;line-height:1.75}
 .draws{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
 .draw{margin:0;padding:28px 24px 20px;background:#ECE7DC;border-radius:var(--r)}
 .draw svg{display:block;width:100%;height:auto;max-height:380px}
@@ -511,6 +514,7 @@ body.has-buy-bar .to-top{bottom:96px}
   .story:nth-child(even) .photo{order:0}
   .story{gap:20px}
   .stories{gap:48px}
+  .closeups{grid-template-columns:1fr;gap:36px;margin-top:48px}
   .shots{gap:8px;margin-top:8px}
   .page-toc{flex-wrap:nowrap;gap:22px;margin:40px -20px 0;padding:4px 20px;overflow-x:auto;white-space:nowrap}
   .scene{padding-top:40px}

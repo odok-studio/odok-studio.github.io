@@ -32,20 +32,28 @@ DESK = [
               ("원목 북클립과 무엇이 다른가요?", "북클립은 책장을 집어서 잡고, 문진은 올려서 눌러요. 책을 들고 읽을 때는 북클립이, 책상에 내려놓고 손을 쓸 때는 문진이 편해요.")],
          pair=["clock.html", "stand.html", "tray.html"]),
     dict(page="clock.html", name="오독 시계", img="clock-paper.jpg", size=(1120, 840),
+         og="clock/paper.jpg", note=False,  # 큰 사진은 assets/clock/. 목록 카드는 다른 물건과 맞추려고 img를 씀
          desc="앉은 눈높이로 70도 기울인 무소음 탁상시계",
          lead="읽다가 고개만 들면 시간이 보여요. 원기둥을 눕히고 바닥을 비스듬히 깎아, 시계판이 의자에 앉은 눈높이를 바라봅니다.",
          facts=[("크기", "10 × 11.8 × 9.6 cm"), ("무게", "본체 약 550 g 예상"), ("소재", "제스모나이트, 무소음 무브먼트")],
-         colors=[("종이색 몸체 + 딥 그린 바늘", "#F6F3EC", "#234235", "clock-paper.jpg"), ("딥 그린 몸체 + 종이색 바늘", "#234235", "#F6F3EC", "clock-green.jpg"), ("세이지 몸체 + 딥 그린 바늘", "#8DA37F", "#234235", "clock-sage.jpg")],
-         shots=[("clock-dial.jpg", "시계판"), ("clock-side.jpg", "옆모습"), ("clock-top.jpg", "위에서 본 모습")],
-         scene=("clock-use.jpg", "펼친 책 옆에 놓인 종이색 오독 시계", "휴대폰을 엎어 두고 읽는 20분",
+         colors=[("종이색 몸체 + 딥 그린 바늘", "#F6F3EC", "#234235", "clock/paper.jpg"), ("딥 그린 몸체 + 종이색 바늘", "#234235", "#F6F3EC", "clock/green.jpg"), ("세이지 몸체 + 딥 그린 바늘", "#8DA37F", "#234235", "clock/sage.jpg")],
+         shots=[("clock/dial.jpg", "시계판"), ("clock/center.jpg", "바늘이 만나는 가운데"), ("clock/logo.jpg", "솟아 있는 로고"), ("clock/rim.jpg", "깊게 들어간 시계판"), ("clock/side.jpg", "옆모습"), ("clock/surface.jpg", "겉면의 질감"), ("clock/back.jpg", "뒷모습")],
+         scene=("clock/use.jpg", "햇빛이 드는 책상, 펼친 책 옆에 놓인 종이색 오독 시계", "휴대폰을 엎어 두고 읽는 20분",
                 "시간을 보려고 휴대폰을 들었다가 그대로 책을 덮은 적이 있나요. 시간만 알려 주는 물건이 책상에 하나 있으면, 휴대폰은 다른 방에 둬도 괜찮아요."),
-         details=[("clock-dial.jpg", "바늘은 두 개면 충분해요", "초침을 넣지 않았어요. 움직이는 것이 없으니 글을 읽는 눈이 시계로 끌려가지 않아요. 숫자 대신 눈금 열두 개를 두고, 3시, 6시, 9시, 12시 눈금만 길게 했어요."),
-                  ("clock-side.jpg", "뒤로 기운 70도", "책상 위 시계는 대부분 똑바로 서 있어서, 앉아서 보면 내려다보게 돼요. 바닥을 비스듬히 깎아 시계판을 뒤로 눕혔어요. 앞면은 깎지 않아서 원이 끊기지 않고, 바닥에서 살짝 떠 보여요."),
-                  ("clock-top.jpg", "깊게 들어간 시계판", "시계판이 앞 테두리보다 1cm 안쪽에 있어요. 바늘이 밖으로 나오지 않아 먼지를 닦거나 옮길 때 손에 걸리지 않고, 빛이 비스듬히 들면 테두리 그림자가 시계판에 내려앉아요.")],
+         details=[("clock/dial.jpg", "바늘은 두 개면 충분해요", "초침을 넣지 않았어요. 움직이는 것이 없으니 글을 읽는 눈이 시계로 끌려가지 않아요. 숫자 대신 눈금 열두 개를 두고, 3시, 6시, 9시, 12시 눈금만 길게 했어요. 눈금은 바늘과 같은 색이에요."),
+                  ("clock/rim.jpg", "깊게 들어간 시계판", "시계판이 앞 테두리보다 1cm 안쪽에 있어요. 바늘이 밖으로 나오지 않아 먼지를 닦거나 옮길 때 손에 걸리지 않고, 빛이 비스듬히 들면 테두리 그림자가 시계판에 내려앉아요."),
+                  ("clock/logo.jpg", "빛이 들면 드러나는 로고", "시계판 아래쪽에 odok 로고가 1mm 솟아 있어요. 몸체와 같은 색이라 정면에서는 조용하고, 옆에서 빛이 들면 그림자가 글자를 그려요. 따로 붙이지 않고 몸체를 부을 때 함께 만들어요."),
+                  ("clock/side.jpg", "뒤로 기운 70도", "책상 위 시계는 대부분 똑바로 서 있어서, 앉아서 보면 내려다보게 돼요. 바닥을 비스듬히 깎아 시계판을 뒤로 눕혔어요. 옆에서 보면 원기둥이 고개를 살짝 든 모양이에요.")],
+         closeups=[("clock/center.jpg", "바늘이 만나는 곳", "가운데를 지름 2cm로 한 단 더 낮췄어요. 바늘을 잡아 주는 너트가 그 안으로 들어가고, 둥근 마개가 위를 덮어요."),
+                   ("clock/float.jpg", "살짝 뜬 앞면", "앞면 아래 끝은 책상에서 약 3mm 떠 있어요. 동그라미가 바닥에 잘리지 않고 끝까지 이어져요."),
+                   ("clock/surface.jpg", "돌 같은 겉면", "매끈하지만 번쩍이지 않아요. 손으로 부어 만들면 색이 은은하게 번지고, 작은 기포 자국이 남기도 해요."),
+                   ("clock/back.jpg", "막힌 뒷면", "나사도 뚜껑도 보이지 않아요. 건전지와 시간 조절은 모두 바닥 안쪽에 있어서, 책상 가운데에 둬도 뒷모습이 깔끔해요.")],
+         scene2=("clock/night.jpg", "스탠드 불빛 아래 책 더미 옆에 놓인 딥 그린 오독 시계", "밤에는 스탠드 하나만", "낮은 불빛이 옆에서 들면 테두리와 눈금에 그림자가 깊어져요. 바늘은 빛나지 않아요. 불을 끄면 시계도 함께 쉬어요."),
+         colors_img="clock/colors.jpg",
          uses=[("건전지를 넣는다", "바닥이 열려 있어요. 시계를 들어 아래쪽에서 건전지를 넣고, 시간도 여기서 맞춰요. 뒷면은 막혀 있어 어느 쪽에서 봐도 깔끔해요."), ("앉은 자리에서 본다", "의자에 앉아 팔을 뻗은 거리쯤에 두면 시계판이 눈과 마주 보는 각도가 돼요."), ("20분을 잰다", "긴바늘이 눈금 네 칸을 지나면 20분이에요. 알람 대신 눈금으로 읽는 시간을 재 보세요.")],
          tones=[("종이색 몸체 + 딥 그린 바늘", "가장 또렷하게 시간이 보여요. 책장이 빽빽한 책상에서도 답답해 보이지 않아요."), ("딥 그린 몸체 + 종이색 바늘", "밝은 바늘이 떠 보여요. 로고 북엔드의 d, o, k와 같은 색이에요."), ("세이지 몸체 + 딥 그린 바늘", "로고의 동그란 o와 같은 색이에요. 나무 책상과 부드럽게 어울려요.")],
          scale="앞면 원은 지름 10cm로, CD보다 조금 작아요.",
-         spec=[("크기", "가로 10 × 깊이 11.8 × 높이 9.6 cm"), ("무게", "본체 약 550 g으로 예상해요. 샘플이 나오면 실제 무게로 바꿔 적을게요."), ("움직임", "시침과 분침. 초침과 알람은 없어요."), ("전원", "건전지로 움직여요. 종류는 샘플을 확인한 뒤 적을게요.")],
+         spec=[("크기", "가로 10 × 깊이 11.8 × 높이 9.6 cm"), ("무게", "본체 약 550 g으로 예상해요. 샘플이 나오면 실제 무게로 바꿔 적을게요."), ("시계판", "지름 8.4 cm. 앞 테두리보다 1 cm 안쪽에 있어요."), ("로고", "가로 3 × 세로 1 cm, 높이 1 mm 양각"), ("움직임", "시침과 분침. 초침과 알람은 없어요."), ("전원", "건전지로 움직여요. 종류는 샘플을 확인한 뒤 적을게요.")],
          pour=("색을 넣어 붓는다", "가루와 수지를 저울로 재서 섞고 색을 넣어 부어요. 바늘은 몸체와 다른 색으로 따로 준비해 끼워요."),
          care=["마른 천으로 겉을 닦고, 시계판 안쪽은 부드러운 솔로 털어 주세요.", "바늘을 손으로 세게 누르거나 돌리지 마세요. 시간은 바닥 안쪽의 조절 손잡이로 맞춰요.", "물에 담그거나 젖은 채로 두지 마세요. 욕실처럼 습한 곳은 피해 주세요."],
          faq=[("소리가 정말 안 나나요?", "초침이 똑딱이지 않는 무소음 무브먼트를 쓸 예정이에요. 아주 조용한 방에서 귀를 가까이 대면 작은 소리가 들릴 수 있어요. 샘플로 확인한 뒤 다시 적을게요."),
@@ -150,8 +158,13 @@ def grid(pages=None, first=0):
     return '<div class="grid">\n' + "\n".join(card(d, i >= first) for i, d in enumerate(items)) + "\n</div>"
 
 
+def src(img, folder="desk"):
+    """사진 주소. 이름에 폴더가 있으면 그 폴더, 없으면 assets/desk/"""
+    return "assets/" + (img if "/" in img else folder + "/" + img)
+
+
 def picture(name, alt, w=1200, h=900, folder="desk"):
-    return f'<img src="assets/{folder}/{name}" alt="{alt}" width="{w}" height="{h}" loading="lazy">'
+    return f'<img src="{src(name, folder)}" alt="{alt}" width="{w}" height="{h}" loading="lazy">'
 
 
 def detail_body(d, signup):
@@ -160,16 +173,28 @@ def detail_body(d, signup):
     key = d["page"].removesuffix(".html")
     first_label, _, _, first_img = d["colors"][0]
     swatches = "\n".join(
-        f'<button type="button" class="swatch" data-img="assets/desk/{img}" data-name="{label}" aria-label="{label}" aria-pressed="{"true" if i == 0 else "false"}">'
+        f'<button type="button" class="swatch" data-img="{src(img)}" data-name="{label}" aria-label="{label}" aria-pressed="{"true" if i == 0 else "false"}">'
         f'<i style="background:linear-gradient(110deg,{c1} 60%,{c2} 60%)"></i></button>'
         for i, (label, c1, c2, img) in enumerate(d["colors"]))
-    thumbs = (f'<button type="button" class="shot" data-shot-main data-img="assets/desk/{first_img}" data-alt="{name}, {first_label}" aria-label="대표 사진" aria-pressed="true"><img src="assets/desk/{first_img}" alt="" width="{w}" height="{h}"></button>\n'
-              + "\n".join(f'<button type="button" class="shot" data-img="assets/desk/{img}" data-alt="{name}, {label}" aria-label="{label}" aria-pressed="false"><img src="assets/desk/{img}" alt="" width="1200" height="900"></button>' for img, label in d["shots"]))
+    thumbs = (f'<button type="button" class="shot" data-shot-main data-img="{src(first_img)}" data-alt="{name}, {first_label}" aria-label="대표 사진" aria-pressed="true"><img src="{src(first_img)}" alt="" width="{w}" height="{h}"></button>\n'
+              + "\n".join(f'<button type="button" class="shot" data-img="{src(img)}" data-alt="{name}, {label}" aria-label="{label}" aria-pressed="false"><img src="{src(img)}" alt="" width="1200" height="900"></button>' for img, label in d["shots"]))
     facts = "\n".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in d["facts"])
     simg, salt, stitle, stext = d["scene"]
     details = "\n".join(
         f'<div class="story"><figure class="photo">{picture(img, name + ": " + t)}</figure><div class="story-copy"><h3>{t}</h3><p>{p}</p></div></div>'
         for img, t, p in d["details"])
+    closeups = "".join(f'<li><figure class="photo">{picture(img, name + ": " + t)}</figure><h3>{t}</h3><p>{p}</p></li>\n' for img, t, p in d.get("closeups", []))
+    closeups = f'\n<ul class="closeups">\n{closeups}</ul>' if closeups else ""
+    night = ""
+    if "scene2" in d:
+        nimg, nalt, ntitle, ntext = d["scene2"]
+        night = f"""
+<section class="section scene">
+<figure class="photo">{picture(nimg, nalt, 1600, 800)}</figure>
+<div class="scene-copy"><h2>{ntitle}</h2><p>{ntext}</p></div>
+</section>
+"""
+    note = f"\n<figcaption>{NOTE_3D}</figcaption>" if d.get("note", True) else ""
     uses = "\n".join(f'<li><span class="n" aria-hidden="true">{i}</span><b>{t}</b><span>{p}</span></li>' for i, (t, p) in enumerate(d["uses"], 1))
     tones = "\n".join(f"<li><h3>{t}</h3><p>{p}</p></li>" for t, p in d["tones"])
     rows = d["spec"][:1] + [MATERIAL] + d["spec"][1:]
@@ -182,11 +207,10 @@ def detail_body(d, signup):
 <div class="wrap">
 <nav class="crumbs" aria-label="현재 위치"><a href="index.html">홈</a><span>/</span><a href="desk.html">서재 소품</a><span>/</span><span>{name}</span></nav>
 <div class="detail" data-colors>
-<figure class="photo detail-photo"><img data-color-img src="assets/desk/{first_img}" alt="{name}, {first_label}" width="{w}" height="{h}">
+<figure class="photo detail-photo"><img data-color-img src="{src(first_img)}" alt="{name}, {first_label}" width="{w}" height="{h}">
 <div class="shots" role="group" aria-label="사진 고르기">
 {thumbs}
-</div>
-<figcaption>{NOTE_3D}</figcaption></figure>
+</div>{note}</figure>
 <div class="detail-info">
 <p class="card-meta"><span>서재 소품</span><span class="soon">샘플 준비 중</span></p>
 <h1>{name}</h1>
@@ -213,7 +237,7 @@ def detail_body(d, signup):
 <div class="section-head"><h2>가까이 보면</h2></div>
 <div class="stories">
 {details}
-</div>
+</div>{closeups}
 </section>
 
 <section class="section" id="use">
@@ -222,10 +246,10 @@ def detail_body(d, signup):
 {uses}
 </ol>
 </section>
-
+{night}
 <section class="section" id="colors">
 <div class="section-head"><h2>색은 {['', '', '두', '세'][len(d['colors'])]} 가지예요</h2></div>
-<figure class="photo">{picture(key + "-colors.jpg", name + " 색 비교", 1600, 800)}</figure>
+<figure class="photo">{picture(d.get("colors_img", key + "-colors.jpg"), name + " 색 비교", 1600, 800)}</figure>
 <ul class="feats feats-{len(d['colors'])}">
 {tones}
 </ul>

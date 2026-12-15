@@ -38,7 +38,8 @@
 - 페이지 문구·공통 헤더/푸터: `tools/build.py`를 고친 뒤 `python3 tools/build.py` 실행.
 - 색·여백: `assets/style.css` 맨 위 색상 값.
 - `style.css`, `app.js`, `products.js`를 고쳤다면 `tools/build.py`의 `VER` 값도 바꾸고 다시 빌드하세요. 그래야 방문자에게 바로 보입니다.
-- 상품 사진: `assets/goods/`(첫 드롭), `assets/desk/`(서재 소품), `assets/bookend/`의 같은 이름 파일을 실제 사진으로 바꾸고, 페이지의 '3D 이미지' 안내 문구를 지우세요.
+- 오독 시계 상세 페이지 사진: `assets/clock/`. 샘플 전에 만든 렌더링 이미지라서, 샘플이 나오면 같은 이름의 실제 사진으로 바꾸세요. 목록 카드의 시계 사진은 `assets/desk/clock-paper.jpg`입니다.
+- 나머지 상품 사진: `assets/goods/`(첫 드롭), `assets/desk/`(서재 소품), `assets/bookend/`의 같은 이름 파일을 실제 사진으로 바꾸고, 페이지의 '3D 이미지' 안내 문구를 지우세요.
 
 ## 아직 채워야 할 것
 

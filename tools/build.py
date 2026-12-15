@@ -7,13 +7,13 @@ import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from desk import DESK, NOTE_3D, detail_body, grid as desk_grid  # noqa: E402
+from desk import DESK, NOTE_3D, detail_body, grid as desk_grid, src  # noqa: E402
 from goods import GOODS, body as goods_body, read_products  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
 # style.css·app.js·products.js를 고치면 이 값을 바꾸세요. 방문자 브라우저가 새 파일을 바로 받습니다.
-VER = "20261215g"
+VER = "20261215k"
 
 # 왼쪽 메뉴: (묶음 이름, 표시 이름, [(주소, 하위 메뉴 이름), …]). 위에서부터 이 순서대로 보입니다.
 NAV = [
@@ -371,7 +371,7 @@ body="""
 
 for d in DESK:
     if d["page"] != "bookend.html":  # 북엔드는 위 PAGES에 따로 있음
-        PAGES[d["page"]] = dict(title=f'{d["name"]} | 오독', desc=d["desc"] + ". 지금은 샘플을 준비하고 있어요.", og="assets/desk/" + d["img"], body=detail_body(d, SIGNUP))
+        PAGES[d["page"]] = dict(title=f'{d["name"]} | 오독', desc=d["desc"] + ". 지금은 샘플을 준비하고 있어요.", og=src(d.get("og", d["img"])), body=detail_body(d, SIGNUP))
 
 
 for pid, p in read_products().items():
