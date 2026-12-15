@@ -184,7 +184,9 @@
   /* 다음 드롭 목록 */
   $$('[data-next]').forEach(function (el) {
     el.innerHTML = (window.ODOK_NEXT || []).map(function (n) {
-      return '<li><div class="ph tone-paper"><span>스케치 준비 중</span></div><p class="card-meta"><span>' + ({ DESK: '책상', READ: '독서 도구', NOTE: '기록' }[n.cat] || '') + '</span></p><b>' + esc(n.name) + '</b><span class="card-desc">' + esc(n.desc) + '</span></li>';
+      var pic = n.img ? '<img class="coming-img" src="' + esc(n.img) + '" alt="" loading="lazy">' : '<div class="ph tone-paper"><span>스케치 준비 중</span></div>';
+      var body = pic + '<p class="card-meta"><span>' + ({ DESK: '책상', READ: '독서 도구', NOTE: '기록' }[n.cat] || '') + '</span></p><b>' + esc(n.name) + '</b><span class="card-desc">' + esc(n.desc) + '</span>';
+      return '<li>' + (n.href ? '<a class="coming-link" href="' + esc(n.href) + '">' + body + '</a>' : body) + '</li>';
     }).join('');
   });
 

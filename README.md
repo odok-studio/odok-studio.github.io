@@ -11,6 +11,7 @@
 | `index.html` | 홈: 첫 화면, 카테고리 바로가기, 추천 상품 3개, 다음 드롭 배너 |
 | `shop.html` | 전체 상품 + 분류 필터 (`shop.html?cat=note` 처럼 주소로도 열림) |
 | `product.html?id=…` | 상품 상세: 수량, 담기, 바로 구매, 같이 쓰면 좋은 상품, 이전·다음 상품 |
+| `bookend.html` | 로고 북엔드 소개: 3D 이미지, 글자별 크기와 역할, 소재 + 알림 신청 |
 | `next.html` | DROP 02 미리 보기 + 알림 신청 |
 | `about.html` | 브랜드: 독서 루틴, 소재, 배송·교환 안내 |
 
@@ -29,6 +30,8 @@
 - 무료배송 기준: `assets/products.js` 맨 아래 `ODOK_FREE_SHIP`에 금액을 넣으세요.
 - 페이지 문구·공통 헤더/푸터: `tools/build.py`를 고친 뒤 `python3 tools/build.py` 실행.
 - 색·여백: `assets/style.css` 맨 위 색상 값.
+- `style.css`, `app.js`, `products.js`를 고쳤다면 `tools/build.py`의 `VER` 값도 바꾸고 다시 빌드하세요. 그래야 방문자에게 바로 보입니다.
+- 북엔드 사진: `assets/bookend/`의 같은 이름 파일을 실제 사진으로 바꾸고, 페이지의 '3D 이미지' 안내 문구를 지우세요.
 
 ## 아직 채워야 할 것
 

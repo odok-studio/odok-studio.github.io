@@ -7,7 +7,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-NAV = [("index.html", "홈"), ("shop.html", "상품"), ("next.html", "다음 드롭"), ("about.html", "오독 이야기")]
+# style.css·app.js·products.js를 고치면 이 값을 바꾸세요. 방문자 브라우저가 새 파일을 바로 받습니다.
+VER = "20261215"
+
+NAV = [("index.html", "홈"), ("shop.html", "상품"), ("bookend.html", "북엔드"), ("next.html", "다음 드롭"), ("about.html", "오독 이야기")]
 
 HEAD = """<!doctype html>
 <html lang="ko">
@@ -21,7 +24,7 @@ HEAD = """<!doctype html>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v={ver}">
 <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/logo/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
@@ -59,7 +62,7 @@ FOOT = """</main>
 <p>오독(午讀), 오후의 독서.<br>책상 위에서 읽는 사람을 위한 물건을 만듭니다.</p>
 </div>
 <div class="foot-cols">
-<nav aria-label="쇼핑"><span class="foot-h">쇼핑</span><a href="shop.html">전체 상품</a><a href="shop.html?cat=note">기록</a><a href="shop.html?cat=read">독서 도구</a><a href="shop.html?cat=set">세트</a><a href="next.html">다음 드롭</a></nav>
+<nav aria-label="쇼핑"><span class="foot-h">쇼핑</span><a href="shop.html">전체 상품</a><a href="shop.html?cat=note">기록</a><a href="shop.html?cat=read">독서 도구</a><a href="shop.html?cat=set">세트</a><a href="bookend.html">북엔드</a><a href="next.html">다음 드롭</a></nav>
 <nav aria-label="오독"><span class="foot-h">오독</span><a href="about.html">오독 이야기</a><a href="about.html#routine">읽는 순서</a><a href="about.html#materials">소재</a></nav>
 <nav aria-label="도움말"><span class="foot-h">도움말</span><a href="about.html#help">배송 · 교환</a><a href="about.html#help">문의하기</a></nav>
 </div>
@@ -86,8 +89,8 @@ FOOT = """</main>
 </aside>
 <div class="toast" role="status" aria-live="polite"><span data-toast-msg></span><button type="button" data-toast-cart>장바구니 보기</button></div>
 <button class="icon-btn to-top" aria-label="맨 위로"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
-<script src="assets/products.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/products.js?v={ver}"></script>
+<script src="assets/app.js?v={ver}"></script>
 </body>
 </html>
 """
@@ -100,6 +103,22 @@ SIGNUP = """<section class="section"><div class="wrap"><div class="signup">
 <p class="form-msg" role="status" aria-live="polite"></p>
 </form>
 </div></div></section>"""
+
+# 로고 글자 도형 (assets/logo/odok-wordmark.svg와 같은 좌표, 1 = 1mm)
+LETTERS = [
+    ("0 -146 106 146", '<path d="M35.4 0 A53 53 0 1 1 70.6 0 Z" fill="#8DA37F"/>', "동그란 o", "10.6 × 10.3 cm · <span class=\"nb\">약 1.2 kg</span>",
+     "d 뒤에서 무게를 더해요. 구르지 않게 바닥을 <span class=\"nb\">3 mm만</span> 평평하게 다듬었어요."),
+    ("125 -146 94 146", '<path d="M125 -82 A18 18 0 0 1 143 -100 L188 -100 L188 -146 L219 -146 L219 0 L125 0 Z M156 -69 L156 -31 L188 -31 L188 -69 Z" fill="#234235" fill-rule="evenodd"/>', "d", "9.4 × 14.6 cm · <span class=\"nb\">약 1.3 kg</span>",
+     "곧게 선 기둥이 책의 왼쪽을 받쳐요."),
+    ("234 -146 94 146", '<path d="M234 -100 L328 -100 L328 -18 A18 18 0 0 1 310 0 L234 0 Z M265 -69 L265 -31 L297 -31 L297 -69 Z" fill="#234235" fill-rule="evenodd"/>', "네모난 o", "9.4 × 10 cm · <span class=\"nb\">약 1.1 kg</span>",
+     "평평한 옆면이 책의 오른쪽을 받쳐요."),
+    ("343 -146 90 146", '<path d="M343 -146 L374 -146 L374 0 L343 0 Z M395.8 -100 L416.8 -100 Q433 -100 426.94 -84.98 L411.2 -46 L374 -46 Z M374 -46 L411.2 -46 L433 0 L395.8 0 Z" fill="#234235"/>', "k", "9 × 14.6 cm · <span class=\"nb\">약 1.2 kg</span>",
+     "네모난 o 옆에서 힘을 더해요. 기둥과 팔은 뒤쪽에서 한 덩어리로 이었어요."),
+]
+LETTER_LIST = "\n".join(
+    f'<li><svg viewBox="{box}" aria-hidden="true">{shape}</svg><b>{name}</b><span class="spec">{spec}</span><span>{role}</span></li>'
+    for box, shape, name, spec, role in LETTERS
+)
 
 PAGES = {
 "index.html": dict(
@@ -128,7 +147,7 @@ body="""
 <li><a href="shop.html?cat=note"><span class="toc-name">기록</span><span class="toc-items">북트래커 책갈피, 한 줄 감상 떡메모지, 문장 스티커팩</span><span class="toc-num">3</span></a></li>
 <li><a href="shop.html?cat=read"><span class="toc-name">독서 도구</span><span class="toc-items">원목 북클립, 진도 눈금 책갈피</span><span class="toc-num">2</span></a></li>
 <li><a href="shop.html?cat=set"><span class="toc-name">세트</span><span class="toc-items">독서 기록 키트 — 선물하기 좋아요</span><span class="toc-num">1</span></a></li>
-<li><a href="next.html"><span class="toc-name">다음 드롭</span><span class="toc-items">북스탠드, 데스크 트레이, 캔버스 북커버</span><span class="toc-num">준비 중</span></a></li>
+<li><a href="next.html"><span class="toc-name">다음 드롭</span><span class="toc-items">로고 북엔드, 북스탠드, 데스크 트레이, 캔버스 북커버</span><span class="toc-num">준비 중</span></a></li>
 </ol>
 </div>
 </div></section>
@@ -144,6 +163,14 @@ body="""
 <p class="note-sign">— 오독 <a class="text-link" href="about.html">오독 이야기 읽기</a></p>
 </div>
 </section>
+
+<section class="section"><div class="wrap">
+<div class="section-head"><h2>로고로 북엔드를 만들고 있어요</h2><a class="text-link" href="bookend.html">북엔드 보기</a></div>
+<figure class="photo">
+<a href="bookend.html"><img src="assets/bookend/books.jpg" alt="왼쪽에 o와 d, 오른쪽에 o와 k 모양 북엔드가 책 일곱 권을 받치고 있는 모습" width="1680" height="794" loading="lazy"></a>
+<figcaption>글자 네 개가 양쪽에서 책을 받쳐요. 만들기 전에 그려 본 3D 이미지예요.</figcaption>
+</figure>
+</div></section>
 
 <section class="section"><div class="wrap">
 <div class="next-row">
@@ -191,6 +218,54 @@ body="""
 </section>
 <nav class="pager" data-pager aria-label="다른 상품"></nav>
 </div>
+"""),
+
+"bookend.html": dict(
+title="로고 북엔드 | 오독",
+desc="오독 로고의 o, d, o, k가 하나씩 북엔드가 돼요. 책을 꽂으면 받침, 책을 빼면 로고.",
+body="""
+<div class="wrap">
+<nav class="crumbs" aria-label="현재 위치"><a href="index.html">홈</a><span>/</span><span>북엔드</span></nav>
+<div class="page-head"><p class="kicker">다음 드롭 · 샘플 준비 중</p><h1 class="page-title">글자 네 개가<br>책을 받쳐요</h1>
+<p>오독 로고의 o, d, o, k를 하나씩 떼어 북엔드로 만들고 있어요. 책을 꽂으면 양쪽에서 받치고, 책을 빼고 모으면 다시 로고가 돼요.</p></div>
+<figure class="photo photo-lead">
+<img src="assets/bookend/books.jpg" alt="왼쪽에 o와 d, 오른쪽에 o와 k 모양 북엔드가 책 일곱 권을 받치고 있는 모습" width="1680" height="794">
+<figcaption>만들기 전에 그려 본 3D 이미지예요. 실제 제품은 색과 질감이 다를 수 있어요.</figcaption>
+</figure>
+
+<section class="section">
+<div class="section-head"><h2>로고 모양 그대로</h2></div>
+<div class="compare">
+<figure class="photo"><div class="logo-plate"><img src="assets/logo/odok-wordmark.svg" alt="odok 로고"></div><figcaption>오독 로고</figcaption></figure>
+<figure class="photo"><img src="assets/bookend/front.jpg" alt="정면에서 본 네 글자 북엔드" width="1680" height="580" loading="lazy"><figcaption>정면에서 본 북엔드</figcaption></figure>
+</div>
+</section>
+
+<section class="section">
+<div class="section-head"><h2>글자마다 맡은 일이 있어요</h2></div>
+<ul class="letters">
+""" + LETTER_LIST + """
+</ul>
+</section>
+
+<section class="section">
+<div class="section-head"><h2>크기와 소재</h2></div>
+<figure class="photo">
+<img src="assets/bookend/angle.jpg" alt="비스듬히 위에서 본 네 글자 북엔드" width="1680" height="780" loading="lazy">
+</figure>
+<dl class="info-list info-after">
+<div><dt>크기</dt><dd>높이 10~14.6 cm, 깊이 8 cm. 네 글자를 모으면 길이 약 43 cm예요.</dd></div>
+<div><dt>무게</dt><dd>한 개에 약 1.1~1.3 kg으로 예상해요. 샘플이 나오면 실제 무게로 바꿔 적을게요.</dd></div>
+<div><dt>소재</dt><dd>제스모나이트. 석고 계열 가루와 수성 아크릴 수지를 섞어 굳히는, 돌 같은 질감의 소재예요.</dd></div>
+<div><dt>색</dt><dd>동그란 o는 세이지, 나머지는 딥 그린</dd></div>
+<div><dt>출시</dt><dd>지금은 샘플을 준비하고 있어요. 가격과 판매 구성, 출시일은 정해지면 알려 드릴게요.</dd></div>
+</dl>
+</section>
+</div>
+""" + SIGNUP.format(h="북엔드가 나오면 알려 드릴게요", p="샘플과 출시 소식을 메일로 보내 드려요.", k="bookend") + """
+<section class="section"><div class="wrap after-links">
+<a class="btn btn-dark" href="next.html">다음 드롭 모두 보기</a><a class="text-link" href="shop.html">지금 살 수 있는 상품</a>
+</div></section>
 """),
 
 "next.html": dict(
@@ -255,7 +330,7 @@ def build():
             f'<a href="{href}"' + (' aria-current="page"' if href == name or (name == "product.html" and href == "shop.html") else "") + f">{label}</a>"
             for href, label in NAV
         )
-        html = HEAD.format(title=page["title"], desc=page["desc"], nav=nav) + page["body"] + FOOT
+        html = HEAD.format(title=page["title"], desc=page["desc"], nav=nav, ver=VER) + page["body"] + FOOT.replace("{ver}", VER)
         (ROOT / name).write_text(html, encoding="utf-8")
         print("built", name)
 

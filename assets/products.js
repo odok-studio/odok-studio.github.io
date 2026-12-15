@@ -45,6 +45,7 @@ window.ODOK_PRODUCTS = [
 ];
 
 window.ODOK_NEXT = [
+  { cat: 'DESK', name: '로고 북엔드', desc: 'o, d, o, k 글자 하나하나가 책을 받치는 북엔드', img: 'assets/bookend/card.jpg', href: 'bookend.html' },
   { cat: 'DESK', name: "'읽는 중' 북스탠드", desc: '펼친 책을 세워 두는 오크 스탠드' },
   { cat: 'DESK', name: '데스크 트레이', desc: '책갈피·펜·안경을 한자리에' },
   { cat: 'READ', name: '세이지 캔버스 북커버', desc: '펜 루프가 달린 코튼 캔버스 커버' },
