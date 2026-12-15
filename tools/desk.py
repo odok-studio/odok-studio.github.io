@@ -136,17 +136,18 @@ def josa(word, a, b):
     return a if (ord(word[-1]) - 0xAC00) % 28 else b
 
 
-def card(d):
+def card(d, lazy=True):
     w, h = d["size"]
     return (f'<article class="card"><a class="card-link" href="{d["page"]}">'
-            f'<img class="card-img" src="assets/desk/{d["img"]}" alt="" width="{w}" height="{h}" loading="lazy">'
+            f'<img class="card-img" src="assets/desk/{d["img"]}" alt="" width="{w}" height="{h}"{" loading=" + chr(34) + "lazy" + chr(34) if lazy else ""}>'
             f'<p class="card-meta"><span class="soon">준비 중</span></p>'
             f'<h3>{d["name"]}</h3><p class="card-desc">{d["desc"]}</p></a></article>')
 
 
-def grid(pages=None):
+def grid(pages=None, first=0):
+    """first = 화면에 바로 보이는 사진 수. 이만큼은 기다리지 않고 먼저 불러옴"""
     items = DESK if pages is None else [BY_PAGE[p] for p in pages]
-    return '<div class="grid">\n' + "\n".join(card(d) for d in items) + "\n</div>"
+    return '<div class="grid">\n' + "\n".join(card(d, i >= first) for i, d in enumerate(items)) + "\n</div>"
 
 
 def picture(name, alt, w=1200, h=900, cls=""):

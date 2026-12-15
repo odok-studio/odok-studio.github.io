@@ -207,7 +207,7 @@ body="""
 <div class="wrap">
 <nav class="crumbs" aria-label="현재 위치"><a href="index.html">홈</a><span>/</span><span>서재 소품</span></nav>
 <div class="page-head page-head-gap"><h1 class="page-title">서재 소품</h1><p>책을 세우고 책상을 정리하는 물건들이에요. 돌 같은 질감의 제스모나이트를 하나씩 손으로 부어 만들려고 해요. 지금은 샘플을 준비하고 있어요.</p></div>
-""" + desk_grid() + """
+""" + desk_grid(first=3) + """
 <p class="after-grid grid-note">""" + NOTE_3D + """</p>
 </div>
 """ + SIGNUP.format(h="서재 소품이 나오면 알려 드릴게요", p="샘플과 출시 소식을 메일로 보내 드려요.", k="desk")),
