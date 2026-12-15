@@ -49,6 +49,8 @@ DESK = [
                    ("clock/surface.jpg", "돌 같은 겉면", "매끈하지만 번쩍이지 않아요. 손으로 부어 만들면 색이 은은하게 번지고, 작은 기포 자국이 남기도 해요."),
                    ("clock/back.jpg", "막힌 뒷면", "나사도 뚜껑도 보이지 않아요. 건전지와 시간 조절은 모두 바닥 안쪽에 있어서, 책상 가운데에 둬도 뒷모습이 깔끔해요.")],
          scene2=("clock/night.jpg", "스탠드 불빛 아래 책 더미 옆에 놓인 딥 그린 오독 시계", "밤에는 스탠드 하나만", "낮은 불빛이 옆에서 들면 테두리와 눈금에 그림자가 깊어져요. 바늘은 빛나지 않아요. 불을 끄면 시계도 함께 쉬어요."),
+         spin=dict(dir="assets/clock/spin/", frames=120, start=6, v="1",  # 각도별 이미지. 바꾸면 v도 올림
+                   text="앞면은 동그랗고, 옆은 비스듬하고, 뒤는 막혀 있어요. 손으로 돌려 가며 구석구석 살펴보세요.", kinds=["paper", "green", "sage"]),
          colors_img="clock/colors.jpg",
          uses=[("건전지를 넣는다", "바닥이 열려 있어요. 시계를 들어 아래쪽에서 건전지를 넣고, 시간도 여기서 맞춰요. 뒷면은 막혀 있어 어느 쪽에서 봐도 깔끔해요."), ("앉은 자리에서 본다", "의자에 앉아 팔을 뻗은 거리쯤에 두면 시계판이 눈과 마주 보는 각도가 돼요."), ("20분을 잰다", "긴바늘이 눈금 네 칸을 지나면 20분이에요. 알람 대신 눈금으로 읽는 시간을 재 보세요.")],
          tones=[("종이색 몸체 + 딥 그린 바늘", "가장 또렷하게 시간이 보여요. 책장이 빽빽한 책상에서도 답답해 보이지 않아요."), ("딥 그린 몸체 + 종이색 바늘", "밝은 바늘이 떠 보여요. 로고 북엔드의 d, o, k와 같은 색이에요."), ("세이지 몸체 + 딥 그린 바늘", "로고의 동그란 o와 같은 색이에요. 나무 책상과 부드럽게 어울려요.")],
@@ -194,6 +196,33 @@ def detail_body(d, signup):
 <div class="scene-copy"><h2>{ntitle}</h2><p>{ntext}</p></div>
 </section>
 """
+    spin, spin_toc = "", ""
+    if "spin" in d:
+        sp = d["spin"]
+        first = sp["kinds"][0]
+        picks = "\n".join(
+            f'<button type="button" class="swatch" data-kind="{k}" data-name="{label}" aria-label="{label}" aria-pressed="{"true" if i == 0 else "false"}">'
+            f'<i style="background:linear-gradient(110deg,{c1} 60%,{c2} 60%)"></i></button>'
+            for i, (k, (label, c1, c2, _)) in enumerate(zip(sp["kinds"], d["colors"])))
+        spin_toc = '<a href="#spin">돌려 보기</a>'
+        spin = f"""
+<link rel="stylesheet" href="assets/spin.css?v={sp['v']}">
+<section class="section" id="spin">
+<div class="section-head"><h2>돌려 보기</h2></div>
+<div class="spin" data-spin="{sp['dir']}" data-frames="{sp['frames']}" data-v="{sp['v']}">
+<div class="spin-stage"><img src="{sp['dir']}{first}/{sp['start']:03d}.webp?v={sp['v']}" alt="{name}를 돌려 가며 보는 이미지" width="800" height="600" loading="lazy" draggable="false"><canvas width="800" height="600" aria-hidden="true"></canvas><p class="spin-hint" aria-hidden="true">좌우로 끌어서 돌려 보세요</p></div>
+<div class="spin-side">
+<p class="lead">{sp['text']}</p>
+<div role="group" aria-label="돌려 볼 색 고르기"><p>색 <b data-spin-name aria-live="polite">{first_label}</b></p><div class="swatches">
+{picks}
+</div></div>
+<label>보는 각도<input type="range" min="0" max="{sp['frames'] - 2}" step="2" value="{sp['start']}"></label>
+<button type="button" class="btn btn-dark" data-spin-play>한 바퀴 돌리기</button>
+</div>
+</div>
+</section>
+<script src="assets/spin.js?v={sp['v']}" defer></script>
+"""
     note = f"\n<figcaption>{NOTE_3D}</figcaption>" if d.get("note", True) else ""
     uses = "\n".join(f'<li><span class="n" aria-hidden="true">{i}</span><b>{t}</b><span>{p}</span></li>' for i, (t, p) in enumerate(d["uses"], 1))
     tones = "\n".join(f"<li><h3>{t}</h3><p>{p}</p></li>" for t, p in d["tones"])
@@ -226,8 +255,8 @@ def detail_body(d, signup):
 <p class="ship-note">가격과 출시일은 정해지면 알려 드릴게요. 색과 구성은 바뀔 수 있어요.</p>
 </div>
 </div>
-<nav class="page-toc" aria-label="이 페이지 차례"><a href="#details">디테일</a><a href="#use">쓰는 법</a><a href="#colors">색</a><a href="#size">크기와 소재</a><a href="#making">만드는 과정</a><a href="#faq">자주 묻는 질문</a></nav>
-
+<nav class="page-toc" aria-label="이 페이지 차례">{spin_toc}<a href="#details">디테일</a><a href="#use">쓰는 법</a><a href="#colors">색</a><a href="#size">크기와 소재</a><a href="#making">만드는 과정</a><a href="#faq">자주 묻는 질문</a></nav>
+{spin}
 <section class="section scene">
 <figure class="photo">{picture(simg, salt, 1600, 800)}</figure>
 <div class="scene-copy"><h2>{stitle}</h2><p>{stext}</p></div>

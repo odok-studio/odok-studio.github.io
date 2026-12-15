@@ -39,6 +39,7 @@
 - 색·여백: `assets/style.css` 맨 위 색상 값.
 - `style.css`, `app.js`, `products.js`를 고쳤다면 `tools/build.py`의 `VER` 값도 바꾸고 다시 빌드하세요. 그래야 방문자에게 바로 보입니다.
 - 오독 시계 상세 페이지 사진: `assets/clock/`. 샘플 전에 만든 렌더링 이미지라서, 샘플이 나오면 같은 이름의 실제 사진으로 바꾸세요. 목록 카드의 시계 사진은 `assets/desk/clock-paper.jpg`입니다.
+- 오독 시계 돌려 보기: `assets/clock/spin/색/000~119.webp`(3도씩 120장, 홀수 번호는 앞뒤 이미지로 만든 사이 이미지), 동작은 `assets/spin.js`, 모양은 `assets/spin.css`. 디자인 원본(3D 파일, STL)은 공개되므로 이 저장소에 올리지 마세요.
 - 나머지 상품 사진: `assets/goods/`(첫 드롭), `assets/desk/`(서재 소품), `assets/bookend/`의 같은 이름 파일을 실제 사진으로 바꾸고, 페이지의 '3D 이미지' 안내 문구를 지우세요.
 
 ## 아직 채워야 할 것

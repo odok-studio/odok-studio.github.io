@@ -72,7 +72,26 @@
 <p class="ship-note">가격과 출시일은 정해지면 알려 드릴게요. 색과 구성은 바뀔 수 있어요.</p>
 </div>
 </div>
-<nav class="page-toc" aria-label="이 페이지 차례"><a href="#details">디테일</a><a href="#use">쓰는 법</a><a href="#colors">색</a><a href="#size">크기와 소재</a><a href="#making">만드는 과정</a><a href="#faq">자주 묻는 질문</a></nav>
+<nav class="page-toc" aria-label="이 페이지 차례"><a href="#spin">돌려 보기</a><a href="#details">디테일</a><a href="#use">쓰는 법</a><a href="#colors">색</a><a href="#size">크기와 소재</a><a href="#making">만드는 과정</a><a href="#faq">자주 묻는 질문</a></nav>
+
+<link rel="stylesheet" href="assets/spin.css?v=1">
+<section class="section" id="spin">
+<div class="section-head"><h2>돌려 보기</h2></div>
+<div class="spin" data-spin="assets/clock/spin/" data-frames="120" data-v="1">
+<div class="spin-stage"><img src="assets/clock/spin/paper/006.webp?v=1" alt="오독 시계를 돌려 가며 보는 이미지" width="800" height="600" loading="lazy" draggable="false"><canvas width="800" height="600" aria-hidden="true"></canvas><p class="spin-hint" aria-hidden="true">좌우로 끌어서 돌려 보세요</p></div>
+<div class="spin-side">
+<p class="lead">앞면은 동그랗고, 옆은 비스듬하고, 뒤는 막혀 있어요. 손으로 돌려 가며 구석구석 살펴보세요.</p>
+<div role="group" aria-label="돌려 볼 색 고르기"><p>색 <b data-spin-name aria-live="polite">종이색 몸체 + 딥 그린 바늘</b></p><div class="swatches">
+<button type="button" class="swatch" data-kind="paper" data-name="종이색 몸체 + 딥 그린 바늘" aria-label="종이색 몸체 + 딥 그린 바늘" aria-pressed="true"><i style="background:linear-gradient(110deg,#F6F3EC 60%,#234235 60%)"></i></button>
+<button type="button" class="swatch" data-kind="green" data-name="딥 그린 몸체 + 종이색 바늘" aria-label="딥 그린 몸체 + 종이색 바늘" aria-pressed="false"><i style="background:linear-gradient(110deg,#234235 60%,#F6F3EC 60%)"></i></button>
+<button type="button" class="swatch" data-kind="sage" data-name="세이지 몸체 + 딥 그린 바늘" aria-label="세이지 몸체 + 딥 그린 바늘" aria-pressed="false"><i style="background:linear-gradient(110deg,#8DA37F 60%,#234235 60%)"></i></button>
+</div></div>
+<label>보는 각도<input type="range" min="0" max="118" step="2" value="6"></label>
+<button type="button" class="btn btn-dark" data-spin-play>한 바퀴 돌리기</button>
+</div>
+</div>
+</section>
+<script src="assets/spin.js?v=1" defer></script>
 
 <section class="section scene">
 <figure class="photo"><img src="assets/clock/use.jpg" alt="햇빛이 드는 책상, 펼친 책 옆에 놓인 종이색 오독 시계" width="1600" height="800" loading="lazy"></figure>
