@@ -1,6 +1,6 @@
 /* 기기 사이 기록 맞추기. Claude 비공개 페이지의 db(문서 저장소)를 씁니다.
    바뀐 부분만 보내고, 연결이 끊기면 이 기기에 모아 뒀다가 다시 이어지면 보냅니다.
-   문서: study/main(설정·자신감), study/done(체크), study/moved(옮긴 일), study/custom-…, study/wrong-…(하나에 문서 하나) */
+   문서: study/main(설정·자신감), study/done(체크), study/moved(옮긴 일), study/killer(킬러 세트 채점·정리), study/custom-…, study/wrong-…(하나에 문서 하나) */
 (function (root) {
   'use strict';
   var isObj = function (x) { return !!x && typeof x === 'object' && !Array.isArray(x); };
@@ -9,13 +9,13 @@
   var isItem = function (n) { return n.indexOf('custom-') === 0 || n.indexOf('wrong-') === 0; };
 
   function toDocs(S) {
-    var o = { main: { v: 1, since: S.since, set: S.set, lv: S.lv }, done: S.done, moved: S.moved };
+    var o = { main: { v: 1, since: S.since, set: S.set, lv: S.lv }, done: S.done, moved: S.moved, killer: S.kn };
     S.custom.forEach(function (c) { o['custom-' + c.id] = c; });
     S.wrong.forEach(function (w) { o['wrong-' + w.id] = w; });
     return copy(o);
   }
   function fromDocs(d) {
-    var m = d.main || {}, r = { v: 1, since: m.since, set: m.set, lv: m.lv, done: d.done, moved: d.moved, custom: [], wrong: [] };
+    var m = d.main || {}, r = { v: 1, since: m.since, set: m.set, lv: m.lv, done: d.done, moved: d.moved, kn: d.killer, custom: [], wrong: [] };
     Object.keys(d).sort().forEach(function (n) { if (n.indexOf('custom-') === 0) r.custom.push(d[n]); if (n.indexOf('wrong-') === 0) r.wrong.push(d[n]); });
     return copy(r);
   }

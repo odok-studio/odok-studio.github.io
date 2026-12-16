@@ -164,7 +164,8 @@ form input::placeholder{color:var(--hold)}
 .subj-head{padding:30px 0 22px;border-bottom:2px solid var(--c)}
 .subj-head h1{font-size:44px;color:var(--c)}
 .exam{font:600 17px var(--head);color:var(--ink);margin:2px 0 8px}
-.subj-grid{display:grid;gap:8px}
+.subj-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.subj-grid>*{min-width:0}
 .side{display:grid;gap:22px;padding:22px 0 4px}
 .h-s{font-size:18px;margin-bottom:6px}
 .pts li{position:relative;padding-left:18px;margin:8px 0}
@@ -199,6 +200,21 @@ form input::placeholder{color:var(--hold)}
 .lv button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .katex{font-size:1.08em}
 .pts li,.quiz p{overflow-x:auto;overflow-y:hidden}
+
+/* 킬러 세트 */
+.kbar{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin:18px 0 0;padding:16px 18px;border-radius:6px;background:var(--ink);color:var(--paper);text-decoration:none}
+.kbar b{font:800 20px/1.4 var(--head)}
+.kbar span{font-size:16px}
+.kbar:hover b{text-decoration:underline;text-underline-offset:5px}
+.kset .unit-body>p,.unit-s{overflow-x:auto;overflow-y:hidden}
+.kset .unit-body>p{margin:2px 0}
+.mark{display:flex;gap:8px;margin:12px 0}
+.mark button{flex:1;max-width:180px;min-height:46px;border:1px solid var(--sage-deep);border-radius:4px;background:transparent;font:600 16px var(--head);color:var(--ink);cursor:pointer}
+.mark button:hover{background:var(--soft)}
+.mark button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.mark button[data-v=x][aria-pressed=true]{background:var(--korean);border-color:var(--korean)}
+.memo textarea{display:block;width:100%;margin-top:8px;padding:12px;border:1px solid var(--sage-deep);border-radius:4px;background:var(--white);color:var(--deep);font:inherit;resize:vertical}
+.memo textarea::placeholder{color:var(--hold)}
 
 /* 로그인 */
 .gate{min-height:100vh;min-height:100dvh;display:grid;align-content:center;justify-items:center;gap:26px;padding:40px 20px}

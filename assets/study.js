@@ -12,11 +12,12 @@
   var GAPS = [3, 14, 42], CAUSES = ['실수', '시간', '개념', '발상'];
   var SUBJ = { review: '오답', etc: '기타' };
   D.subjects.forEach(function (s) { SUBJ[s.id] = s.name; });
+  var KSET = {}; D.killer.forEach(function (u) { KSET[u.id] = u; });
   var isDate = function (s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s); };
   var today = function () { return P.toStr(new Date()); };
 
   /* ---------- 저장 ---------- */
-  function fresh() { return { v: 1, since: today(), set: P.defaults(), done: {}, moved: {}, custom: [], wrong: [], lv: {} }; }
+  function fresh() { return { v: 1, since: today(), set: P.defaults(), done: {}, moved: {}, custom: [], wrong: [], lv: {}, kn: {} }; }
   var obj = function (x) { return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; };
   /* 불러온 값은 아는 모양만 남겨서 씀 */
   function clean(raw) {
@@ -24,13 +25,20 @@
     if (isDate(r.since)) s.since = r.since;
     if ([0, 1, 2, 3, 4, 5, 6, 7].indexOf(set.rest) > -1) s.set.rest = set.rest;
     if ([20, 30, 40, 60, 80].indexOf(set.min) > -1) s.set.min = set.min;
+    if ([1, 3].indexOf(set.killer) > -1) s.set.killer = set.killer;
     for (k in s.set.on) if (typeof obj(set.on)[k] === 'boolean') s.set.on[k] = set.on[k];
     for (k in obj(set.off)) if (isDate(k) && typeof set.off[k] === 'boolean') s.set.off[k] = set.off[k];
     for (k in obj(r.done)) if (r.done[k] === 'skip' || isDate(r.done[k])) s.done[k] = r.done[k];
     for (k in obj(r.moved)) if (isDate(r.moved[k])) s.moved[k] = r.moved[k];
     for (k in obj(r.lv)) if ([1, 2, 3].indexOf(r.lv[k]) > -1) s.lv[k] = r.lv[k];
+    for (k in obj(r.kn)) if (KSET[k]) {
+      var z = obj(r.kn[k]), y = {};
+      if (z.n && typeof z.n === 'string') y.n = z.n.slice(0, 1500);
+      ['q1', 'q2', 'q3'].forEach(function (q) { if (z[q] === 'o' || z[q] === 'x') y[q] = z[q]; });
+      if (Object.keys(y).length) s.kn[k] = y;
+    }
     (Array.isArray(r.custom) ? r.custom : []).forEach(function (c) { c = obj(c); if (isDate(c.date) && c.title) s.custom.push({ id: String(c.id), date: c.date, subj: SUBJ[c.subj] ? c.subj : 'etc', title: String(c.title).slice(0, 80), min: Math.min(600, Math.max(5, +c.min || 30)) }); });
-    (Array.isArray(r.wrong) ? r.wrong : []).forEach(function (w) { w = obj(w); if (isDate(w.date) && w.src) s.wrong.push({ id: String(w.id), date: w.date, subj: SUBJ[w.subj] ? w.subj : 'math', unit: String(w.unit || ''), src: String(w.src).slice(0, 80), cause: CAUSES.indexOf(w.cause) > -1 ? w.cause : '개념', memo: String(w.memo || '').slice(0, 300), step: Math.min(3, Math.max(0, +w.step || 0)), next: isDate(w.next) ? w.next : '', last: isDate(obj(w.last).on) ? { on: w.last.on, step: Math.min(2, Math.max(0, +w.last.step || 0)), next: isDate(w.last.next) ? w.last.next : w.last.on } : null }); });
+    (Array.isArray(r.wrong) ? r.wrong : []).forEach(function (w) { w = obj(w); if (isDate(w.date) && w.src) s.wrong.push({ id: String(w.id), date: w.date, subj: SUBJ[w.subj] ? w.subj : 'math', unit: String(w.unit || ''), k: KSET[w.k] ? w.k : '', src: String(w.src).slice(0, 80), cause: CAUSES.indexOf(w.cause) > -1 ? w.cause : '개념', memo: String(w.memo || '').slice(0, 300), step: Math.min(3, Math.max(0, +w.step || 0)), next: isDate(w.next) ? w.next : '', last: isDate(obj(w.last).on) ? { on: w.last.on, step: Math.min(2, Math.max(0, +w.last.step || 0)), next: isDate(w.last.next) ? w.last.next : w.last.on } : null }); });
     return s;
   }
   var canSave = true, sync = null, S;
@@ -50,8 +58,8 @@
     function put(d, t) { t.date = d; (out[d] = out[d] || []).push(t); at[t.id] = t; }
     S.wrong.forEach(function (w) {
       /* 오늘 끝낸 복습은 체크된 채로 남겨서 되돌릴 수 있게 함 */
-      if (w.last && w.last.on === today()) { put(today(), { id: 'u:' + w.id, subj: 'review', of: w.subj, unit: w.unit, title: w.src + ' 다시 풀기', detail: '', min: 10, wid: w.id, fin: true }); return; }
-      if (w.next) put(w.next < today() ? today() : w.next, { id: 'w:' + w.id + ':' + w.step, subj: 'review', of: w.subj, unit: w.unit, title: w.src + ' 다시 풀기', detail: (w.step + 1) + '번째 복습 · 원인: ' + w.cause + (w.memo ? ' · ' + w.memo : ''), min: 10, wid: w.id }); });
+      if (w.last && w.last.on === today()) { put(today(), { id: 'u:' + w.id, subj: 'review', of: w.subj, unit: w.unit, k: w.k, title: w.src + ' 다시 풀기', detail: '', min: 10, wid: w.id, fin: true }); return; }
+      if (w.next) put(w.next < today() ? today() : w.next, { id: 'w:' + w.id + ':' + w.step, subj: 'review', of: w.subj, unit: w.unit, k: w.k, title: w.src + ' 다시 풀기', detail: (w.step + 1) + '번째 복습 · 원인: ' + w.cause + (w.memo ? ' · ' + w.memo : ''), min: 10, wid: w.id }); });
     Object.keys(base).forEach(function (d) { base[d].forEach(function (t) { put(S.moved[t.id] || d, t); }); });
     S.custom.forEach(function (c) { put(S.moved[c.id] || c.date, { id: c.id, subj: c.subj, unit: '', title: c.title, detail: '', min: c.min, custom: true }); });
     return (plan = { days: out, at: at });
@@ -82,7 +90,7 @@
   /* ---------- 할 일 한 줄 ---------- */
   function row(t, opt) {
     opt = opt || {};
-    var d = done(t), sub = t.of || t.subj, link = t.unit && D.units[sub] ? url(sub, sub + '-' + t.unit) : '';
+    var d = done(t), sub = t.of || t.subj, link = t.k ? url('killer', 'killer-' + t.k) : t.unit && D.units[sub] ? url(sub, sub + '-' + t.unit) : '';
     var extra = '';
     if (t.weak && !opt.small) {
       var w = weakList().filter(function (x) { return x.subj === t.subj; });
@@ -90,7 +98,7 @@
     }
     var acts = '';
     if (!opt.small && !d) {
-      if (link) acts += '<a href="' + link + '">핵심 정리 보기</a>';
+      if (link) acts += '<a href="' + link + '">' + (t.k ? '킬러 세트 열기' : '핵심 정리 보기') + '</a>';
       if (t.wid) acts += '<button type="button" data-act="again" data-id="' + esc(t.wid) + '">또 틀렸어요</button>';
       else acts += '<button type="button" data-act="' + (opt.missed ? 'today' : 'next') + '" data-id="' + esc(t.id) + '">' + (opt.missed ? '오늘로 옮기기' : '다음 날로') + '</button>';
       if (opt.missed) acts += '<button type="button" data-act="skip" data-id="' + esc(t.id) + '">넘기기</button>';
@@ -168,7 +176,7 @@
     var s = S.set;
     return '<h2>설정</h2>' + (ME && ME.admin ? '<h3>회원 관리</h3><p class="note">승인한 사람만 공부 페이지를 볼 수 있어요.</p><div data-members><p class="empty">회원 목록을 불러오는 중이에요.</p></div>' : '') + '<form class="sform" data-form="set"><label>쉬는 요일<select name="rest">' + WD.map(function (w, i) { return '<option value="' + i + '"' + (s.rest === i ? ' selected' : '') + '>' + w + '요일</option>'; }).join('') + '<option value="7"' + (s.rest === 7 ? ' selected' : '') + '>쉬지 않음</option></select></label>' +
       '<fieldset><legend>수학과 함께 공부할 과목</legend>' + ['korean', 'english', 'science', 'society'].map(function (k) { return '<label class="ck"><input type="checkbox" name="' + k + '"' + (s.on[k] ? ' checked' : '') + '>' + SUBJ[k] + '</label>'; }).join('') + '</fieldset>' +
-      '<label>이 과목들의 한 번 공부 시간<select name="min">' + [20, 30, 40, 60, 80].map(function (m) { return '<option value="' + m + '"' + (s.min === m ? ' selected' : '') + '>' + m + '분</option>'; }).join('') + '</select></label></form><p class="note">바꾸면 바로 일정에 반영돼요. 체크한 기록은 그대로 남아요.</p>' +
+      '<label>이 과목들의 한 번 공부 시간<select name="min">' + [20, 30, 40, 60, 80].map(function (m) { return '<option value="' + m + '"' + (s.min === m ? ' selected' : '') + '>' + m + '분</option>'; }).join('') + '</select></label><label>킬러 실전개념<select name="killer"><option value="1"' + (s.killer === 1 ? ' selected' : '') + '>하루 한 세트 (과목을 돌아가며)</option><option value="3"' + (s.killer === 3 ? ' selected' : '') + '>하루 세 세트 (세 과목 모두)</option></select></label></form><p class="note">바꾸면 바로 일정에 반영돼요. 체크한 기록은 그대로 남아요.</p>' +
       (ME ? '<h3>계정</h3><p>' + esc(ME.email) + '</p><div class="btns"><button type="button" class="btn btn-line" data-act="logout">로그아웃</button></div>' : '') +
       (APP ? '<h3>기록</h3><p>같은 ' + (ME ? '' : 'Claude ') + '계정으로 ' + (ME ? '로그인하면' : '열면') + ' 휴대폰과 컴퓨터에서 기록이 이어져요.</p><p class="note" data-sync></p><div class="btns">' + (files ? '<button type="button" class="btn btn-line" data-act="export">파일로도 저장</button>' : '') :
         '<h3>기록 옮기기</h3><p>기록은 지금 쓰는 브라우저에만 저장돼요. 다른 기기에서 이어서 하려면 파일로 저장한 뒤 그 기기에서 불러오세요. 불러오면 그 기기의 기록은 파일의 기록으로 바뀌어요.</p><div class="btns"><button type="button" class="btn" data-act="export">기록 파일로 저장</button>') +
@@ -207,6 +215,7 @@
   function renderPages() {
     var t = today(), n = P.diff(t, P.EXAM), el;
     $$('[data-dday-short]').forEach(function (e) { e.textContent = n > 0 ? 'D-' + n : n === 0 ? 'D-DAY' : ''; });
+    renderKiller();
     if ((el = $('[data-dday]'))) {
       el.textContent = n > 0 ? n + '일' : n === 0 ? '오늘' : '끝';
       $('[data-dday-label]').textContent = n > 0 ? '수능까지' : n === 0 ? '수능 날이에요' : '2028학년도 수능이';
@@ -229,6 +238,28 @@
       el.innerHTML = '<h2 class="h-s">다음 일정</h2>' + (out.length ? '<ul class="nexts">' + out.map(function (q) { return '<li><a href="' + url('planner', 'today-' + q.date) + '"><span>' + short(q.date) + '</span>' + esc(q.title) + '</a></li>'; }).join('') + '</ul>' : '<p class="empty">잡힌 일정이 없어요. 스케줄러 설정에서 이 과목을 켤 수 있어요.</p>');
     });
   }
+  /* ---------- 킬러 세트: 채점과 정리 ---------- */
+  var kdone = function (id) { var z = S.kn[id] || {}; return !!(z.q1 && z.q2 && z.q3 && z.n); };
+  function renderKiller() {
+    $$('[data-killer-progress]').forEach(function (e) { var n = D.killer.filter(function (u) { return kdone(u.id); }).length; e.textContent = n ? n + '/' + D.killer.length + '세트 정리했어요' : '개념 하나에 문제 3개, 내 말로 정리하기'; });
+    if (!$('[data-kn]')) return;
+    $$('[data-mark]').forEach(function (g) { var v = (S.kn[g.getAttribute('data-mark')] || {})['q' + g.getAttribute('data-n')]; $$('button', g).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === v)); }); });
+    $$('[data-kn]').forEach(function (t) { if (t !== document.activeElement) t.value = (S.kn[t.getAttribute('data-kn')] || {}).n || ''; });
+    $$('[data-kn-mark]').forEach(function (m) { var id = m.getAttribute('data-kn-mark'), z = S.kn[id] || {}, n = ['q1', 'q2', 'q3'].filter(function (q) { return z[q]; }).length, r = ['q1', 'q2', 'q3'].filter(function (q) { return z[q] === 'o'; }).length; m.textContent = kdone(id) ? r + '/3 · 정리함' : n ? r + '/3' : z.n ? '정리함' : ''; });
+    var el = $('[data-killer-today]'), t = clampDay(today()), out = [], x = t;
+    for (; x < P.EXAM && !out.length; x = P.add(x, 1)) out = tasks(x).filter(function (q) { return q.k && !q.wid && !S.done[q.id]; });
+    el.innerHTML = '<h2 class="h-s">' + (out[0] && out[0].date === today() ? '오늘 세트' : '다음 세트') + '</h2>' + (out.length ? '<ul class="nexts">' + out.map(function (q) { return '<li><a href="' + url('killer', 'killer-' + q.k) + '"><span>' + short(q.date) + '</span>' + esc(KSET[q.k].title) + '</a></li>'; }).join('') + '</ul>' : '<p class="empty">남은 세트가 없어요.</p>');
+  }
+  function kset(id, key, v) { var z = S.kn[id] = Object.assign({}, S.kn[id]); if (v) z[key] = v; else delete z[key]; if (!Object.keys(z).length) delete S.kn[id]; }
+  var noteTimer = 0;
+  function saveNote(t) {
+    clearTimeout(noteTimer); var id = t.getAttribute('data-kn'), v = t.value.trim();
+    if (((S.kn[id] || {}).n || '') === v) return;
+    kset(id, 'n', v); save(); renderKiller(); $('[data-kn-saved="' + id + '"]').textContent = v ? '정리를 저장했어요.' : '';
+  }
+  document.addEventListener('input', function (e) { var t = e.target; if (!t.hasAttribute || !t.hasAttribute('data-kn')) return; clearTimeout(noteTimer); noteTimer = setTimeout(function () { saveNote(t); }, 1200); });
+  document.addEventListener('focusout', function (e) { if (e.target.hasAttribute && e.target.hasAttribute('data-kn')) saveNote(e.target); });
+
   function render() { renderPages(); if (view) renderPlanner(); }
   /* 다른 기기에서 온 변경: 글을 쓰는 중이면 다 쓴 뒤에 화면을 바꿈 */
   var late = false, typing = function () { var a = document.activeElement; return !!(a && view && view.contains(a) && /^(INPUT|SELECT)$/.test(a.tagName) && a.type !== 'checkbox'); };
@@ -238,9 +269,9 @@
   /* 앱: 주소의 #이름에 맞는 화면만 보임 */
   function route(top) {
     if (!APP) { if (view) renderPlanner(); else openUnit(); return; }
-    var h = location.hash.slice(1), one = h.split('-')[0], pg = D.units[one] ? one : /^(today|week|all|wrong|set)(-|$)/.test(h) ? 'planner' : 'home';
+    var h = location.hash.slice(1), one = h.split('-')[0], pg = D.units[one] || one === 'killer' ? one : /^(today|week|all|wrong|set)(-|$)/.test(h) ? 'planner' : 'home';
     $$('[data-page]').forEach(function (x) { x.hidden = x.getAttribute('data-page') !== pg; });
-    $$('.menu a').forEach(function (x) { if (x.getAttribute('href') === (pg === 'planner' ? '#today' : '#' + pg)) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+    $$('.menu a').forEach(function (x) { if (x.getAttribute('href') === (pg === 'planner' ? '#today' : pg === 'killer' ? '#math' : '#' + pg)) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
     if (pg === 'planner') renderPlanner();
     math($('[data-page="' + pg + '"]'));
     if (top) window.scrollTo(0, 0);
@@ -284,7 +315,7 @@
       return;
     }
     if (c.form && c.form.getAttribute('data-form') === 'set') {
-      var f = c.form; S.set.rest = +f.rest.value; S.set.min = +f.min.value;
+      var f = c.form; S.set.rest = +f.rest.value; S.set.min = +f.min.value; S.set.killer = +f.killer.value;
       ['korean', 'english', 'science', 'society'].forEach(function (k) { S.set.on[k] = f[k].checked; });
       save(); say('일정에 반영했어요'); renderPages(); return;
     }
@@ -306,6 +337,13 @@
     var b = e.target.closest('button'); if (!b) return;
     var g = b.closest('[data-lv]');
     if (g) { var key = g.getAttribute('data-lv'), v = +b.getAttribute('data-v'); if (S.lv[key] === v) delete S.lv[key]; else S.lv[key] = v; save(); renderPages(); return; }
+    g = b.closest('[data-mark]');
+    if (g) {
+      var kid = g.getAttribute('data-mark'), n = g.getAttribute('data-n'), mv = b.getAttribute('data-v'), was = (S.kn[kid] || {})['q' + n], src = KSET[kid].title + ' ' + n + '번';
+      kset(kid, 'q' + n, was === mv ? '' : mv);
+      if (mv === 'x' && was !== 'x' && !S.wrong.some(function (w) { return w.k === kid && w.src === src && w.next; })) { addWrong({ subj: 'math', unit: '', k: kid, src: src, cause: '발상', memo: '' }); say('오답 노트에도 넣었어요. 3일 뒤에 다시 나와요'); } else save();
+      renderPages(); return;
+    }
     if (b.hasAttribute('data-wrong-add')) { addWrong({ subj: b.getAttribute('data-subj'), unit: b.getAttribute('data-unit'), src: b.getAttribute('data-src'), cause: '개념', memo: '' }); b.textContent = '넣었어요. 3일 뒤에 다시 만나요'; b.disabled = true; return; }
     var a = b.getAttribute('data-act'), id = b.getAttribute('data-id'); if (!a) return;
     if (a === 'next') { S.moved[id] = nextStudy(focusDay); say('다음 공부하는 날로 옮겼어요'); }
