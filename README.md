@@ -1,7 +1,10 @@
 # 오독 홈페이지
 
-지금은 닫아 둔 상태입니다. www.odokstudio.com에는 쉬는 중 안내만 보입니다.
+www.odokstudio.com은 등록된 회원만 쓰는 수능 공부 페이지입니다.
 
-- 굿즈 사이트 전체는 `goods-site` 브랜치에 그대로 있습니다.
-- 다시 열기: `git checkout main && git checkout goods-site -- . && git rm 404.html` 뒤 커밋하고 올리면 이전 화면으로 돌아갑니다.
+- 이 저장소에는 로그인 화면과 동작 코드만 있습니다. 단원 내용과 일정은 암호화한 `content.bin`에 있고, 로그인한 회원만 열 수 있습니다.
+- 회원 명단과 공부 기록은 Supabase 프로젝트 `odok-studio`에 있습니다(`study_members`, `study_docs`). 표마다 접근 규칙(RLS)이 있어 자기 기록만 읽고 쓸 수 있습니다.
+- `assets/auth.js`의 키는 공개용입니다. secret 키와 콘텐츠 원본은 이 저장소에 올리지 마세요.
+- 파일은 빌드 결과물입니다. 직접 고치지 말고 원본을 고쳐 다시 만드세요.
+- 굿즈 사이트 전체는 `goods-site` 브랜치에 있습니다.
 - `CNAME` 파일은 도메인 연결에 필요하니 지우지 마세요.
