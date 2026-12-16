@@ -237,7 +237,7 @@ def detail_body(d, signup):
     faq = "\n".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in d["faq"] + FAQ_COMMON)
     return f"""
 <div class="wrap">
-<nav class="crumbs" aria-label="현재 위치"><a href="index.html">홈</a><span>/</span><a href="desk.html">서재 소품</a><span>/</span><span>{name}</span></nav>
+<nav class="crumbs" aria-label="현재 위치"><a href="goods.html">홈</a><span>/</span><a href="desk.html">서재 소품</a><span>/</span><span>{name}</span></nav>
 <div class="detail" data-colors>
 <figure class="photo detail-photo"><img data-color-img src="{src(first_img)}" alt="{name}, {first_label}" width="{w}" height="{h}">
 <div class="shots" role="group" aria-label="사진 고르기">

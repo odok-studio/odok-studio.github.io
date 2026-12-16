@@ -156,7 +156,7 @@ def body(pid, p):
     won = f'{p["price"]:,}원'
     return f"""
 <div class="wrap">
-<nav class="crumbs" aria-label="현재 위치"><a href="index.html">홈</a><span>/</span><a href="shop.html?cat={p['cat']}">{CAT[p['cat']]}</a><span>/</span><span>{name}</span></nav>
+<nav class="crumbs" aria-label="현재 위치"><a href="goods.html">홈</a><span>/</span><a href="shop.html?cat={p['cat']}">{CAT[p['cat']]}</a><span>/</span><span>{name}</span></nav>
 <div class="detail" data-colors data-buy="{pid}">
 <figure class="photo detail-photo"><img data-color-img src="assets/goods/{main}.jpg" alt="{name}" width="1200" height="900">
 <div class="shots" role="group" aria-label="사진 고르기">

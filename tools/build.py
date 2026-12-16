@@ -66,7 +66,7 @@ HEAD = """<!doctype html>
 <header class="header">
 <div class="wrap">
 <button class="menu-btn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="main-nav"><i aria-hidden="true"></i><span data-menu-text>메뉴</span></button>
-<a class="logo" href="index.html" aria-label="오독 홈"><img src="assets/logo/odok-logo-compact.svg" alt="오독" width="742" height="220"></a>
+<a class="logo" href="goods.html" aria-label="오독 서재 소품 홈"><img src="assets/logo/odok-logo-compact.svg" alt="오독" width="742" height="220"></a>
 <nav class="nav" id="main-nav" aria-label="주 메뉴">
 {nav}
 </nav>
@@ -86,7 +86,7 @@ FOOT = """</main>
 </div>
 <div class="foot-cols">
 <nav aria-label="쇼핑"><span class="foot-h">쇼핑</span><a href="desk.html">서재 소품</a><a href="shop.html?cat=read">독서 도구</a><a href="shop.html?cat=note">기록</a><a href="shop.html?cat=set">선물 세트</a><a href="shop.html">전체 상품</a></nav>
-<nav aria-label="오독"><span class="foot-h">오독</span><a href="about.html">오독 이야기</a><a href="about.html#routine">읽는 순서</a><a href="about.html#materials">소재</a></nav>
+<nav aria-label="오독"><span class="foot-h">오독</span><a href="index.html">수능 공부</a><a href="about.html">오독 이야기</a><a href="about.html#routine">읽는 순서</a><a href="about.html#materials">소재</a></nav>
 <nav aria-label="도움말"><span class="foot-h">도움말</span><a href="next.html#notify">출시 알림</a><a href="about.html#help">배송 · 교환</a><a href="about.html#help">문의하기</a></nav>
 </div>
 </div>
@@ -166,7 +166,7 @@ STEPS = """<ol class="steps steps-4">
 </ol>"""
 
 PAGES = {
-"index.html": dict(
+"goods.html": dict(
 title="오독 | 책상 위에서 시작하는 하루 20분 독서",
 desc="책상 위 독서 루틴을 위한 기록 문구와 독서 도구. 오독 첫 번째 드롭.",
 body="""
@@ -225,7 +225,7 @@ desc="책을 세우고 책상을 정리하는 오독의 서재 소품: 로고 �
 og="assets/desk/family.jpg",
 body="""
 <div class="wrap">
-<nav class="crumbs" aria-label="현재 위치"><a href="index.html">홈</a><span>/</span><span>서재 소품</span></nav>
+<nav class="crumbs" aria-label="현재 위치"><a href="goods.html">홈</a><span>/</span><span>서재 소품</span></nav>
 <div class="page-head page-head-gap"><h1 class="page-title">서재 소품</h1><p>책을 세우고 책상을 정리하는 물건들이에요. 돌 같은 질감의 제스모나이트를 하나씩 손으로 부어 만들려고 해요. 지금은 샘플을 준비하고 있어요.</p></div>
 """ + desk_grid(first=3) + """
 <p class="after-grid grid-note">""" + NOTE_3D + """</p>
@@ -237,7 +237,7 @@ title="상품 | 오독",
 desc="오독 첫 번째 드롭 전체 상품: 독서 도구, 기록 문구, 선물 세트.",
 body="""
 <div class="wrap">
-<nav class="crumbs" aria-label="현재 위치"><a href="index.html">홈</a><span>/</span><span>상품</span></nav>
+<nav class="crumbs" aria-label="현재 위치"><a href="goods.html">홈</a><span>/</span><span>상품</span></nav>
 <div class="page-head"><h1 class="page-title" data-shop-title>전체 상품</h1><p data-shop-intro>첫 번째 드롭. 책상 위에서 읽고, 표시하고, 남기는 데 쓰는 물건들이에요.</p></div>
 <div class="shop-bar">
 <div class="filters" role="group" aria-label="분류">
@@ -273,7 +273,7 @@ title="로고 북엔드 | 오독",
 desc="오독 로고의 o, d, o, k가 하나씩 북엔드가 돼요. 책을 꽂으면 받침, 책을 빼면 로고.",
 body="""
 <div class="wrap">
-<nav class="crumbs" aria-label="현재 위치"><a href="index.html">홈</a><span>/</span><a href="desk.html">서재 소품</a><span>/</span><span>로고 북엔드</span></nav>
+<nav class="crumbs" aria-label="현재 위치"><a href="goods.html">홈</a><span>/</span><a href="desk.html">서재 소품</a><span>/</span><span>로고 북엔드</span></nav>
 <div class="page-head"><p class="kicker">서재 소품 · 샘플 준비 중</p><h1 class="page-title">글자 네 개가<br>책을 받쳐요</h1>
 <p>오독 로고의 o, d, o, k를 하나씩 떼어 북엔드로 만들고 있어요. 책을 꽂으면 양쪽에서 받치고, 책을 빼고 모으면 다시 로고가 돼요.</p></div>
 <figure class="photo photo-lead">
@@ -321,7 +321,7 @@ title="다음 드롭 | 오독",
 desc="오독이 준비하고 있는 물건들과 출시 알림 신청.",
 body="""
 <div class="wrap">
-<nav class="crumbs" aria-label="현재 위치"><a href="index.html">홈</a><span>/</span><span>다음 드롭</span></nav>
+<nav class="crumbs" aria-label="현재 위치"><a href="goods.html">홈</a><span>/</span><span>다음 드롭</span></nav>
 <div class="page-head"><p class="kicker">두 번째 드롭 · 준비 중</p><h1 class="page-title">펼쳐 두는 자리를 만드는 중이에요</h1>
 <p>북스탠드와 북커버는 펀딩으로 먼저 열 생각이에요. 이름과 구성은 바뀔 수 있어요.</p></div>
 <ul class="coming" data-next></ul>
@@ -337,7 +337,7 @@ title="오독 이야기 | 오독",
 desc="오독 이야기: 펼치고, 표시하고, 남기는 하루 20분 독서 루틴과 소재.",
 body="""
 <div class="wrap">
-<nav class="crumbs" aria-label="현재 위치"><a href="index.html">홈</a><span>/</span><span>오독 이야기</span></nav>
+<nav class="crumbs" aria-label="현재 위치"><a href="goods.html">홈</a><span>/</span><span>오독 이야기</span></nav>
 <div class="page-head"><p class="kicker">오독(午讀) · 오후의 독서</p><h1 class="page-title">하루 20분,<br>책상 위에서 읽는 사람을 위해</h1>
 <p>책 한 권을 끝까지 읽는 건 생각보다 어려워요. 거창한 결심 대신, 책상 위에 책을 펼쳐 두는 것부터 시작하면 어떨까요. 오독은 그 작은 습관을 돕는 물건을 만듭니다.</p></div>
 

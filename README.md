@@ -1,5 +1,24 @@
 # 오독 홈페이지
 
+첫 화면은 2028학년도 수능 공부 페이지이고, 독서·데스크테리어 굿즈 페이지는 `goods.html`부터 이어집니다.
+
+## 수능 공부 페이지
+
+| 파일 | 내용 |
+| --- | --- |
+| `index.html` | 디데이, 오늘 할 일, 과목 5개, 여섯 단계 |
+| `korean.html` `math.html` `english.html` `science.html` `society.html` | 단원별 핵심, 자주 틀리는 곳, 확인 문제, 자신감 표시 |
+| `planner.html` | 스케줄러: 하루, 한 주, 전체, 오답 노트, 설정 |
+
+- 콘텐츠: `tools/study_math.py`(수학), `tools/study_lang.py`(국어·영어), `tools/study_inquiry.py`(통합과학·통합사회)를 고친 뒤 `python3 tools/study.py` 실행. 위 HTML과 `assets/study-data.js`는 자동으로 만들어지니 직접 고치지 마세요.
+- 단원 `id`는 일정과 저장된 기록이 함께 쓰므로 바꾸지 마세요.
+- 일정 규칙: `assets/study-plan.js`. 할 일의 id 앞부분(`ma-`, `mb-` 등)을 바꾸면 이미 체크한 기록과 끊깁니다.
+- 화면 동작 `assets/study.js`, 모양 `assets/study.css`. 고치면 `tools/study.py`의 `VER`도 바꾸세요.
+- 기록(체크, 오답, 설정)은 쓰는 사람의 브라우저에만 저장됩니다(`localStorage`의 `odok-study-v1`).
+- 확인 문제와 예문은 직접 만든 것입니다. 평가원 기출문제와 EBS 교재의 문제·지문은 저작권 확인 없이 올리지 마세요.
+
+# 굿즈 페이지
+
 책상 위에서 시작하는 하루 20분 독서. 독서·데스크테리어 굿즈 브랜드 '오독(午讀, 오후의 독서)'의 홈페이지입니다.
 
 사이트 주소: https://www.odokstudio.com/ (기본 주소 https://odok-studio.github.io/ 로 들어와도 이쪽으로 이동)
@@ -8,7 +27,7 @@
 
 | 파일 | 내용 |
 | --- | --- |
-| `index.html` | 홈: 첫 화면, 차례, 서재 소품 6개, 추천 상품 3개, 읽는 순서, 알림 신청 |
+| `goods.html` | 굿즈 홈: 첫 화면, 차례, 서재 소품 6개, 추천 상품 3개, 읽는 순서, 알림 신청 |
 | `desk.html` | 서재 소품 목록 (준비 중) + 알림 신청 |
 | `weight.html` `clock.html` `cup.html` `tray.html` `stand.html` | 오독 문진·시계·펜꽂이·트레이·문장꽂이 상세: 사진·색 고르기, 쓰는 장면, 디테일, 쓰는 법, 치수 그림, 만드는 과정, 관리, 자주 묻는 질문 + 알림 신청 |
 | `shop.html` | 전체 상품 + 분류 필터 (`shop.html?cat=note` 처럼 주소로도 열림. 메뉴의 독서 도구·기록·선물 세트가 이 주소) + 분류별 준비 중인 물건 |
