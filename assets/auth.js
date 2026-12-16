@@ -73,6 +73,10 @@
     return new Promise(function (ok) { var u = URL.createObjectURL(new Blob([f.data], { type: 'application/json' })), a = document.createElement('a'); a.href = u; a.download = f.filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); ok({ status: 'saved' }); });
   } };
 
+  /* 관리자만: 가입한 사람 보기, 승인, 승인 취소. 권한은 데이터베이스가 다시 확인함 */
+  function unwrap(r) { if (r.error) throw r.error; return r.data; }
+  var admin = { list: function () { return sb.rpc('study_admin_list').then(unwrap); }, set: function (id, on) { return sb.rpc('study_admin_set', { p_user: id, p_member: on }).then(unwrap); } };
+
   function start(user, pack) {
     if (started) return; started = true;
     if (ls.get(WHO) && ls.get(WHO) !== user.id) { var keep = ls.get(CACHE); wipe(); if (keep) ls.set(CACHE, keep); }
@@ -80,6 +84,7 @@
     var db = store(user);
     window.claude = { use: function (n) { return Promise.resolve(n === 'db' ? db : n === 'downloads' ? files : null); } };
     window.StudyAuth = { email: user.email, signOut: function () { return sb.auth.signOut({ scope: 'local' }).catch(function () {}).then(function () { wipe(); location.replace('/'); }); } };
+    sb.from('study_members').select('is_admin').eq('user_id', user.id).then(function (r) { if (r.data && r.data[0] && r.data[0].is_admin) { window.StudyAuth.admin = admin; window.dispatchEvent(new Event('study-admin')); } }, function () {});
     var app = $('[data-app-root]'); app.innerHTML = pack.html;
     gate.remove(); app.hidden = false;
     return inline(pack.js).then(function () { return run('/assets/study-sync.js?v=' + V); }).then(function () { return run('/assets/study.js?v=' + V); });

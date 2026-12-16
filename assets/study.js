@@ -166,7 +166,7 @@
 
   function vSet() {
     var s = S.set;
-    return '<h2>설정</h2><form class="sform" data-form="set"><label>쉬는 요일<select name="rest">' + WD.map(function (w, i) { return '<option value="' + i + '"' + (s.rest === i ? ' selected' : '') + '>' + w + '요일</option>'; }).join('') + '<option value="7"' + (s.rest === 7 ? ' selected' : '') + '>쉬지 않음</option></select></label>' +
+    return '<h2>설정</h2>' + (ME && ME.admin ? '<h3>회원 관리</h3><p class="note">승인한 사람만 공부 페이지를 볼 수 있어요.</p><div data-members><p class="empty">회원 목록을 불러오는 중이에요.</p></div>' : '') + '<form class="sform" data-form="set"><label>쉬는 요일<select name="rest">' + WD.map(function (w, i) { return '<option value="' + i + '"' + (s.rest === i ? ' selected' : '') + '>' + w + '요일</option>'; }).join('') + '<option value="7"' + (s.rest === 7 ? ' selected' : '') + '>쉬지 않음</option></select></label>' +
       '<fieldset><legend>수학과 함께 공부할 과목</legend>' + ['korean', 'english', 'science', 'society'].map(function (k) { return '<label class="ck"><input type="checkbox" name="' + k + '"' + (s.on[k] ? ' checked' : '') + '>' + SUBJ[k] + '</label>'; }).join('') + '</fieldset>' +
       '<label>이 과목들의 한 번 공부 시간<select name="min">' + [20, 30, 40, 60, 80].map(function (m) { return '<option value="' + m + '"' + (s.min === m ? ' selected' : '') + '>' + m + '분</option>'; }).join('') + '</select></label></form><p class="note">바꾸면 바로 일정에 반영돼요. 체크한 기록은 그대로 남아요.</p>' +
       (ME ? '<h3>계정</h3><p>' + esc(ME.email) + '</p><div class="btns"><button type="button" class="btn btn-line" data-act="logout">로그아웃</button></div>' : '') +
@@ -179,6 +179,19 @@
   /* 저장 상태: 문제가 있을 때만 위쪽에 알리고, 설정에는 늘 보여 줌 */
   var syncNow = 'wait', files = null, SAY = { wait: '기록을 불러오는 중이에요.', saving: '저장하는 중이에요.', saved: '모두 저장했어요.', offline: '연결이 끊겼어요. 바뀐 기록은 이 기기에 모아 두고, 다시 연결되면 보낼게요.', local: '지금은 이 기기에만 저장하고 있어요. ' + (ME ? '다시 로그인하면' : 'Claude에 로그인한 뒤 다시 열면') + ' 다른 기기와 이어져요.', full: '저장 공간이 가득 찼어요. 졸업한 오답을 지워 주세요.' };
   function showSync() { if (!APP) return; $$('[data-sync]').forEach(function (e) { e.textContent = SAY[syncNow]; }); var b = $('[data-sync-bar]'); b.hidden = ['offline', 'local', 'full'].indexOf(syncNow) < 0; b.textContent = SAY[syncNow]; }
+  /* 회원 관리(관리자만) */
+  function members() {
+    ME.admin.list().then(function (l) {
+      var el = $('[data-members]'); if (!el) return;
+      var item = function (u) {
+        var says = u.is_admin ? '관리자' : u.member ? '승인한 회원' : u.confirmed ? '승인을 기다려요' : '아직 이메일을 확인하지 않았어요';
+        return '<li><div><b>' + esc(u.email) + '</b><p class="nx">' + says + ' · 가입 ' + short(P.toStr(new Date(u.joined))) + '</p></div>' + (u.is_admin || !u.confirmed && !u.member ? '' : '<button type="button" class="btn btn-s" data-act="' + (u.member ? 'revoke' : 'approve') + '" data-id="' + esc(u.user_id) + '" data-mail="' + esc(u.email) + '">' + (u.member ? '승인 취소' : '승인') + '</button>') + '</li>';
+      };
+      el.innerHTML = '<ul class="wlist">' + l.map(item).join('') + '</ul>';
+    }, function () { var el = $('[data-members]'); if (el) el.innerHTML = '<p class="box warn">회원 목록을 불러오지 못했어요. 인터넷을 확인하고 설정을 다시 열어 주세요.</p>'; });
+  }
+  window.addEventListener('study-admin', function () { if (view && hash().tab === 'set' && !typing()) renderPlanner(); });
+  function setMember(id, on) { ME.admin.set(id, on).then(function (ok) { say(ok ? (on ? '승인했어요' : '승인을 취소했어요') : '바꾸지 못했어요'); members(); }, function () { ask('지금은 바꿀 수 없어요. 잠시 뒤에 다시 해 주세요.'); }); }
   function renderPlanner() {
     var h = hash(), t = clampDay(today());
     focusDay = h.d ? clampDay(h.d) : t;
@@ -187,6 +200,7 @@
     view.innerHTML = h.tab === 'week' ? vWeek(focusDay) : h.tab === 'all' ? vAll() : h.tab === 'wrong' ? vWrong() : h.tab === 'set' ? vSet() : vToday(focusDay);
     $$('details', view).forEach(function (x) { if (open.indexOf(x.className) > -1) x.open = true; });
     showSync();
+    if (h.tab === 'set' && ME && ME.admin) members();
   }
 
   /* ---------- 홈·과목 페이지 ---------- */
@@ -304,6 +318,8 @@
     else if (a === 'wdel') { ask('이 오답을 지울까요?', '지우기').then(function (y) { if (y) { S.wrong = S.wrong.filter(function (w) { return w.id !== id; }); save(); render(); } }); return; }
     else if (a === 'off') { var d = b.getAttribute('data-d'); S.set.off[d] = !P.isOff(d, S.set); }
     else if (a === 'reset') { ask('기록을 모두 지울까요? 되돌릴 수 없어요.', '모두 지우기').then(function (y) { if (y) { S = fresh(); save(); render(); say('기록을 지웠어요'); } }); return; }
+    else if (a === 'approve') { setMember(id, true); return; }
+    else if (a === 'revoke') { ask(b.getAttribute('data-mail') + ' 님의 승인을 취소할까요? 공부 기록은 지워지지 않아요.', '승인 취소').then(function (y) { if (y) setMember(id, false); }); return; }
     else if (a === 'logout') { ask(syncNow === 'saved' ? '로그아웃할까요? 기록은 계정에 저장되어 있어요.' : '아직 보내지 못한 기록이 있어요. 지금 로그아웃하면 그 기록은 사라져요.', '로그아웃').then(function (y) { if (y) ME.signOut(); }); return; }
     else if (a === 'export') {
       if (APP) { if (files) files.save({ filename: 'odok-study-' + today() + '.json', data: JSON.stringify(S) }).then(function () { say('저장했어요'); }, function (e) { if (!e || e.code !== 'declined') ask('지금은 파일로 저장할 수 없어요. 기록은 자동으로 저장되고 있으니 걱정하지 않아도 돼요.'); }); return; }
