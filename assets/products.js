@@ -35,7 +35,7 @@ window.ODOK_PRODUCTS = [
 // 준비 중인 물건: '출시 알림' 페이지와 분류별 '준비 중이에요'에 나옵니다. 서재 소품 상세 내용은 tools/desk.py에 있어요.
 window.ODOK_NEXT = [
   { cat: 'DESK', name: '로고 북엔드', desc: 'o, d, o, k 글자 하나하나가 책을 받치는 북엔드', img: 'assets/bookend/card.jpg', href: 'bookend.html' },
-  { cat: 'DESK', name: '오독 문진', desc: '펼친 책 위에 가로로 올려 두는 막대 문진', img: 'assets/desk/weight-green.jpg', href: 'weight.html' },
+  { cat: 'DESK', name: '오독 문진', desc: '펼친 책의 곡선을 따라 휜 막대 문진', img: 'assets/desk/weight-green.jpg', href: 'weight.html' },
   { cat: 'DESK', name: '오독 시계', desc: '앉은 눈높이로 70도 기울인 무소음 탁상시계', img: 'assets/desk/clock-paper.jpg', href: 'clock.html' },
   { cat: 'DESK', name: '오독 펜꽂이', desc: '입구를 앞으로 기울여 펜이 잘 보이는 펜꽂이', img: 'assets/desk/cup-paper.jpg', href: 'cup.html' },
   { cat: 'DESK', name: '오독 트레이', desc: '펜은 길게, 클립은 동그란 접시에 담는 트레이', img: 'assets/desk/tray-green.jpg', href: 'tray.html' },

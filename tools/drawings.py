@@ -32,7 +32,7 @@ def logo_mono(cx, cy, w, color):
 
 def fig(box, body, cap, label):
     """box = 왼쪽, 위, 너비, 높이. y는 아래가 0, 위가 음수"""
-    size = {"240": 10, "346": 12, "160": 7, "190": 8}.get(box.split()[2], 8)  # 넓은 그림은 휴대폰에서도 읽히게 글자를 키움
+    size = {"240": 10, "250": 10, "346": 12, "160": 7, "190": 8, "180": 8}.get(box.split()[2], 8)  # 넓은 그림은 휴대폰에서도 읽히게 글자를 키움
     return f'<figure class="draw"><svg viewBox="{box}" style="--fs:{size}px" role="img" aria-label="{label}">{body}</svg><figcaption>{cap}</figcaption></figure>'
 
 
@@ -40,12 +40,65 @@ _ticks = "".join(
     f'<path d="M0 {-38}V{-33.5 if i % 3 else -30}" transform="rotate({i * 30})" stroke="{G}" stroke-width="{2 if i % 3 else 2.6}"/>'
     for i in range(12))
 
+# ---- 오독 문진: 렌더(3D)와 같은 식으로 곡선을 계산 (mm) ----
+import math as _m
+
+_WL, _WW, _WH, _WCAP = 220, 24, 16, 42
+
+
+def _page_top(x):
+    x = abs(x) / 10
+    return 2.5 + 14 * (0.42 + 0.58 * (1 - _m.exp(-x / 1.5))) - 2.5 * (x / 14.5) ** 2
+
+
+def _under(x):
+    fl, b, k = _page_top(22), _page_top(x), 5
+    b = (b + fl + _m.sqrt((b - fl) ** 2 + k * k)) / 2
+    e = abs(x) - (_WL / 2 - 20)
+    return b + (3.2 * (e / 20) ** 2 if e > 0 else 0)
+
+
+def _weight_front():
+    z0 = _under(0)
+    xs = [-_WL / 2 + 9 + i * (_WL - 18) / 80 for i in range(81)]
+    top = " ".join(f"L{x:.1f} {-(_under(x) - z0) - _WH:.1f}" for x in xs)
+    bot = " ".join(f"L{x:.1f} {-(_under(x) - z0):.1f}" for x in reversed(xs))
+    r = _WH / 2
+    yl, yr = -(_under(xs[0]) - z0), -(_under(xs[-1]) - z0)
+    d = (f"M{xs[0]:.1f} {yl - _WH:.1f}" + top[top.index(" L") if " L" in top else 0:] +
+         f"A{r} {r} 0 0 1 {xs[-1]:.1f} {yr:.1f}" + bot + f"A{r} {r} 0 0 1 {xs[0]:.1f} {yl - _WH:.1f}Z")
+    x0 = _WL / 2 - _WCAP
+    zc = -(_under(x0) - z0) - _WH / 2
+    t = 1 / _m.tan(_m.radians(70))
+    clip = f'<clipPath id="wcap"><path d="M{x0 + 20 * t:.1f} {zc - 20:.1f}L{x0 - 20 * t:.1f} {zc + 20:.1f}H130V-60Z"/></clipPath>'
+    page = " ".join(("M" if i == 0 else "L") + f"{x:.1f} {-(_page_top(x) - z0):.1f}" for i, x in enumerate(range(-118, 119, 2)))
+    yb = -(_under(-_WL / 2 + 9) - z0)
+    return (f'<defs>{clip}</defs><path d="{page}" class="gl" fill="none"/>'
+            f'<path d="{d}" fill="{G}"/><path d="{d}" fill="{P}" stroke="{R}" stroke-width=".7" clip-path="url(#wcap)"/>'
+            + logo(-58, -(_under(-58) - z0) - _WH / 2, 30, True)
+            + f''
+            + dim_h(-_WL / 2, _WL / 2, 18, "22 cm")
+            + f'<path d="M{x0 + 16:.1f} {zc - 4:.1f}a10 10 0 0 0 -4 -8" class="dl"/><text x="{x0 + 18:.1f}" y="{zc - 10:.1f}">70°</text>')
+
+
+def _weight_end():
+    pts = []
+    for i in range(64):
+        a = 2 * _m.pi * i / 64
+        c, s_ = _m.cos(a), _m.sin(a)
+        ex = 2.6 if s_ >= 0 else 7.0
+        y = (_WW / 2) * _m.copysign(abs(c) ** (2 / ex), c)
+        z = (_WH / 2) + (_WH / 2) * _m.copysign(abs(s_) ** (2 / ex), s_)
+        pts.append(f"{y:.2f} {-z:.2f}")
+    d = "M" + "L".join(pts) + "Z"
+    return (ground(-34, 34) + f'<path d="{d}" fill="{G}"/><path d="M-10 -0.4H10" stroke="#9CA893" stroke-width="1.4"/>'
+            + dim_h(-_WW / 2, _WW / 2, 11, "2.4 cm") + dim_v(22, -_WH, 0, "1.6 cm"))
+
+
 DRAWINGS = {
     "weight": "\n".join([
-        fig("-100 -62 240 96", ground(-96, 110) + f'<path d="M-85 0H34L43.3 -25.5H-85Z" fill="{G}"/><path d="M34 0H72L81.3 -25.5H43.3Z" fill="{P}" stroke="{R}" stroke-width=".7"/>' + logo(-46, -12, 32, True)
-            + dim_h(-85, 81.3, 13, "16.6 cm") + dim_v(96, -25.5, 0, "2.6 cm"), "앞에서 본 모습", "앞에서 본 오독 문진. 길이 16.6cm, 높이 2.6cm"),
-        fig("-120 -62 240 96", ground(-40, 40) + f'<path d="M-23 0A23.2 23.2 0 0 1 -5 -25.5A6 6 0 0 0 5 -25.5A23.2 23.2 0 0 1 23 0Z" fill="{G}"/><path d="M3.8 -28.2L0 -30.4L-3.8 -28.2V-23.9L0 -22.9L3.8 -23.9Z" fill="#E6D9C3" stroke="{R}" stroke-width=".5"/>'
-            + dim_h(-23, 23, 13, "4.6 cm"), "끝에서 본 모습. 홈에 연필을 올렸어요.", "끝에서 본 오독 문진. 폭 4.6cm"),
+        fig("-120 -40 240 70", _weight_front(), "앞에서 본 모습. 아래 회색 선은 펼친 책의 곡선이에요.", "앞에서 본 오독 문진. 길이 22cm, 가운데가 낮고 양 끝이 살짝 들린 곡선"),
+        fig("-90 -46 180 80", _weight_end(), "끝에서 본 모습. 바닥에는 얇은 천을 붙여요.", "끝에서 본 오독 문진. 폭 2.4cm, 높이 1.6cm"),
     ]),
     "clock": "\n".join([
         fig("-105 -122 210 150", ground(-75, 75) + f'<g transform="translate(0 -50)"><circle r="50" fill="{P}" stroke="{R}" stroke-width=".8"/><circle r="42" fill="#EFEBE1"/>{_ticks}<path d="M4.9 3.4L-18.8 -13.2" stroke="{G}" stroke-width="4.2"/><path d="M-6 3.5L29.9 -17.2" stroke="{G}" stroke-width="3"/><circle r="3.8" fill="{G}"/></g>'
