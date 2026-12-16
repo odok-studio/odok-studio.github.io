@@ -223,6 +223,109 @@ form input::placeholder{color:var(--hold)}
 .flow{margin:16px 0 0;background:var(--white)}
 .flow .note{padding-bottom:14px}
 
+a.t-title{width:fit-content;max-width:100%;text-decoration:underline;text-decoration-color:var(--sage-deep);text-underline-offset:4px}
+a.t-title:hover{text-decoration-color:var(--ink)}
+.is-done a.t-title{text-decoration:line-through;text-decoration-color:var(--sage-deep)}
+
+/* 하루 강의 */
+.l-list{display:grid;gap:0 32px;margin:4px 0 8px}
+.l-list a{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-height:48px;padding:10px 0;border-bottom:1px solid var(--rule);font:600 17px/1.5 var(--head);color:var(--ink);text-decoration:none}
+.l-list a:hover span{text-decoration:underline;text-underline-offset:4px}
+.l-list small{flex:none;font:500 15px var(--kr);color:var(--muted);font-variant-numeric:tabular-nums}
+.lessons{max-width:824px}
+.l-head{padding:30px 0 18px}
+.l-unit{color:var(--muted);font-size:16px;font-variant-numeric:tabular-nums}
+.l-unit a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px;text-decoration-color:var(--sage-deep)}
+.l-head h1{font-size:38px}
+.l-key{margin-top:8px;font-size:19px;color:var(--deep)}
+.jump{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:4px 16px 12px;scrollbar-width:none}
+.jump::-webkit-scrollbar{display:none}
+.jump button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--sage-deep);border-radius:4px;background:transparent;font:600 16px var(--head);color:var(--ink);cursor:pointer}
+.jump button:hover{background:var(--soft)}
+.lsec{padding:26px 0 8px;scroll-margin-top:0}
+.lsec>h3{padding-bottom:8px;border-bottom:2px solid var(--ink);font-size:25px}
+.lesson h4{font-size:19px;line-height:1.45}
+.lesson p,.lesson dd,.lesson .pts li{overflow-x:auto;overflow-y:hidden}
+.lesson .pts li{margin:12px 0}
+.lesson .pts li.plain{padding-left:0}.lesson .pts li.plain::before{display:none}
+.lesson p b,.lesson dd b{color:var(--deep);font-weight:700}
+.prf{padding:18px 0 20px;border-bottom:1px solid var(--rule)}
+.lsec>.prf:last-child{border-bottom:none}
+.prf p{margin-top:10px}
+.lesson .katex-display{margin:12px 0;overflow-x:auto;overflow-y:hidden;padding:4px 0}
+/* 긴 수식은 등호와 더하기에서 줄을 바꿈 */
+.lesson .katex .base{margin-block:3px}
+.lesson .katex-display>.katex{white-space:normal;line-height:1.9}
+.tools>div{padding:14px 0;border-bottom:1px solid var(--rule)}
+.tools>div:last-child{border-bottom:none}
+.tools dt{font:600 18px/1.5 var(--head);color:var(--ink)}
+.tools dd{margin:4px 0 0}
+.lesson .quiz p+p,.lesson .ans p+p{margin-top:8px}
+.lesson .ans[open]{padding-bottom:12px}
+.lesson .thk>li>p::before,.lesson .quiz>li>p+p::before{content:none}
+.lesson .ans .btn{margin-bottom:0}
+.fig{margin:14px 0;overflow-x:auto}
+.fig svg{display:block;max-width:100%;height:auto;margin:0 auto;font:500 14px var(--kr)}
+.fig text{fill:var(--text);stroke:var(--paper);stroke-width:4px;paint-order:stroke;stroke-linejoin:round}.quiz .fig text{stroke:var(--white)}.fig .it{font-style:italic;font-family:KaTeX_Main,serif;font-size:16px}
+.fig .ax{fill:none;stroke:var(--muted);stroke-width:1.2}.fig .ar{fill:var(--muted)}
+.fig .cv{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.fig .rf{fill:none;stroke:var(--red);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.fig .ds,.fig .gd{fill:none;stroke:var(--sage-deep);stroke-width:1.6;stroke-dasharray:5 5}
+.fig .gr{stroke:var(--rule);stroke-width:1}
+.fig .df{fill:var(--ink);stroke:var(--ink);stroke-width:1.8}.fig .do{fill:var(--paper);stroke:var(--ink);stroke-width:1.8}
+.quiz .fig .do{fill:var(--white)}
+.fig .ball{fill:var(--sage);stroke:var(--ink);stroke-width:1.6}.fig .bar1{stroke:var(--red);stroke-width:3}
+.tbl{overflow-x:auto;margin:12px 0}
+.tbl table{border-collapse:collapse;font-size:16px}
+.tbl th,.tbl td{padding:9px 14px;border:1px solid var(--rule);text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl th{font:600 16px var(--head);color:var(--ink);background:var(--soft)}
+.l-fin{margin-top:18px}
+.l-nav{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px;border-top:1px solid var(--rule)}
+.l-nav a{padding:14px 0;font:600 18px/1.45 var(--head);color:var(--ink);text-decoration:none}
+.l-nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.l-nav a span{display:block;font-size:15px;color:var(--muted)}
+.l-nav .nx{text-align:right}
+
+/* 평가원 기출 */
+.rel{margin:10px 0 0}
+.rel summary{display:inline-flex;align-items:center;min-height:44px;font:600 16px var(--head);color:var(--ink);text-decoration:underline;text-decoration-color:var(--sage-deep);text-underline-offset:4px;cursor:pointer;list-style:none}
+.rel summary::-webkit-details-marker{display:none}
+.rel ul{display:flex;flex-wrap:wrap;gap:0 18px}
+.rel a{display:inline-flex;align-items:center;min-height:44px;font-size:16px;font-variant-numeric:tabular-nums;text-underline-offset:4px}
+.past{padding-top:8px}
+.past .back{margin:0;text-align:left}
+.past a.btn{text-decoration:none}
+.psec{padding-top:26px}
+.psec>h2,.past>h2{font-size:26px}
+.past>h3{margin:34px 0 4px;font-size:21px}
+.pgrid{width:100%;margin-top:12px;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+.pgrid th{padding:8px 4px;font:600 16px var(--head);color:var(--ink);text-align:center}
+.pgrid tbody tr{border-top:1px solid var(--rule)}
+.pgrid tbody tr:last-child{border-bottom:1px solid var(--rule)}
+.pgrid td{padding:6px 4px}
+.pgrid a{display:flex;align-items:center;justify-content:center;min-height:50px;border:1px solid var(--sage-deep);border-radius:4px;font:600 16px var(--head);color:var(--muted);text-decoration:none}
+.pgrid a:hover{background:var(--soft)}
+.pgrid a.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.pscore{margin:2px 0 12px;font-variant-numeric:tabular-nums}
+.pscore b{font:800 24px var(--head);color:var(--ink)}
+.pin{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 8px}
+.pin label{display:grid;gap:3px;font-size:15px;text-align:center}
+.pin input{width:100%;min-width:0;padding:0 2px;text-align:center}
+.past .pgrade form{grid-template-columns:minmax(0,1fr)}
+.pgrade form .btn{justify-self:start}
+.pq{padding:18px 0 10px;border-bottom:1px solid var(--rule);scroll-margin-top:16px}
+.pq-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-bottom:2px}
+.pq-h b{font:800 20px/1.4 var(--head);color:var(--ink)}
+.pq-h a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--sage-deep)}
+.pq-h span{font-size:16px;color:var(--muted)}
+.pq .ans{margin-right:18px}
+.pq .ans:not([open]){display:inline-block}
+.pq-k{display:flex;align-items:center;min-height:44px;font-size:16px;color:var(--ink);text-underline-offset:4px;text-decoration-color:var(--sage-deep)}
+.pshort li{display:grid;grid-template-columns:48px 44px 1fr;align-items:center;gap:8px;border-top:1px solid var(--rule);font-variant-numeric:tabular-nums}
+.pshort b{font:600 16px var(--head);color:var(--ink)}
+.pshort .mark{margin:8px 0}
+.past-n{margin-top:34px}
+
 /* 로그인 */
 .gate{min-height:100vh;min-height:100dvh;display:grid;align-content:center;justify-items:center;gap:26px;padding:40px 20px}
 .gate .brand{width:min(200px,52vw);height:auto}
@@ -249,6 +352,11 @@ form input::placeholder{color:var(--hold)}
 .foot-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-underline-offset:4px}
 
 @media(min-width:800px){
+  .l-list{grid-template-columns:1fr 1fr}
+  .l-head{padding:44px 0 22px}.l-head h1{font-size:52px}
+  .jump{flex-wrap:wrap;margin:0;padding:4px 0 12px}
+  .past{max-width:824px}
+  .pin{grid-template-columns:repeat(10,minmax(0,1fr))}
   html{scroll-padding-top:88px}
   .wrap{padding:0 32px}
   .top .wrap{flex-wrap:nowrap}

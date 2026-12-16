@@ -13,11 +13,13 @@
   var SUBJ = { math: '수학', review: '오답', etc: '직접 넣은 일' }, GROUP = {};
   D.units.math.forEach(function (u) { GROUP[u.id] = u.group; });
   var KSET = {}; D.killer.forEach(function (u) { KSET[u.id] = u; });
+  var LES = {}; (D.lessons || []).forEach(function (u) { LES[u.id] = u; });
+  var EX = {}; (D.past || []).forEach(function (e) { e.t = e.y + '학년도 ' + e.k + (e.k === '수능' ? '' : ' 모의평가'); EX[e.id] = e; });
   var isDate = function (s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s); };
   var today = function () { return P.toStr(new Date()); };
 
   /* ---------- 저장 ---------- */
-  function fresh() { return { v: 1, since: today(), set: P.defaults(), done: {}, moved: {}, custom: [], wrong: [], lv: {}, kn: {} }; }
+  function fresh() { return { v: 1, since: today(), set: P.defaults(), done: {}, moved: {}, custom: [], wrong: [], lv: {}, kn: {}, past: {} }; }
   var obj = function (x) { return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; };
   /* 불러온 값은 아는 모양만 남겨서 씀 */
   function clean(raw) {
@@ -35,8 +37,13 @@
       ['q1', 'q2', 'q3'].forEach(function (q) { if (z[q] === 'o' || z[q] === 'x') y[q] = z[q]; });
       if (Object.keys(y).length) s.kn[k] = y;
     }
+    for (k in obj(r.past)) if (EX[k]) {
+      var pv = obj(r.past[k]), pw = {}, pn;
+      for (pn in pv) if (+pn >= 1 && +pn <= 30 && (pv[pn] === 'o' || pv[pn] === 'x')) pw[+pn] = pv[pn];
+      if (Object.keys(pw).length) s.past[k] = pw;
+    }
     (Array.isArray(r.custom) ? r.custom : []).forEach(function (c) { c = obj(c); if (isDate(c.date) && c.title) s.custom.push({ id: String(c.id), date: c.date, subj: SUBJ[c.subj] ? c.subj : 'etc', title: String(c.title).slice(0, 80), min: Math.min(600, Math.max(5, +c.min || 30)) }); });
-    (Array.isArray(r.wrong) ? r.wrong : []).forEach(function (w) { w = obj(w); if (isDate(w.date) && w.src) s.wrong.push({ id: String(w.id), date: w.date, subj: SUBJ[w.subj] ? w.subj : 'math', unit: String(w.unit || ''), k: KSET[w.k] ? w.k : '', src: String(w.src).slice(0, 80), cause: CAUSES.indexOf(w.cause) > -1 ? w.cause : '개념', memo: String(w.memo || '').slice(0, 300), step: Math.min(3, Math.max(0, +w.step || 0)), next: isDate(w.next) ? w.next : '', last: isDate(obj(w.last).on) ? { on: w.last.on, step: Math.min(2, Math.max(0, +w.last.step || 0)), next: isDate(w.last.next) ? w.last.next : w.last.on } : null }); });
+    (Array.isArray(r.wrong) ? r.wrong : []).forEach(function (w) { w = obj(w); if (isDate(w.date) && w.src) s.wrong.push({ id: String(w.id), date: w.date, subj: SUBJ[w.subj] ? w.subj : 'math', unit: String(w.unit || ''), k: KSET[w.k] ? w.k : '', l: LES[w.l] ? w.l : '', p: typeof w.p === 'string' && EX[w.p.replace(/-\d+$/, '')] ? w.p : '', src: String(w.src).slice(0, 80), cause: CAUSES.indexOf(w.cause) > -1 ? w.cause : '개념', memo: String(w.memo || '').slice(0, 300), step: Math.min(3, Math.max(0, +w.step || 0)), next: isDate(w.next) ? w.next : '', last: isDate(obj(w.last).on) ? { on: w.last.on, step: Math.min(2, Math.max(0, +w.last.step || 0)), next: isDate(w.last.next) ? w.last.next : w.last.on } : null }); });
     return s;
   }
   var canSave = true, sync = null, S;
@@ -56,8 +63,8 @@
     function put(d, t) { t.date = d; (out[d] = out[d] || []).push(t); at[t.id] = t; }
     S.wrong.forEach(function (w) {
       /* 오늘 끝낸 복습은 체크된 채로 남겨서 되돌릴 수 있게 함 */
-      if (w.last && w.last.on === today()) { put(today(), { id: 'u:' + w.id, subj: 'review', of: w.subj, unit: w.unit, k: w.k, title: w.src + ' 다시 풀기', detail: '', min: 10, wid: w.id, fin: true }); return; }
-      if (w.next) put(w.next < today() ? today() : w.next, { id: 'w:' + w.id + ':' + w.step, subj: 'review', of: w.subj, unit: w.unit, k: w.k, title: w.src + ' 다시 풀기', detail: (w.step + 1) + '번째 복습 · 원인: ' + w.cause + (w.memo ? ' · ' + w.memo : ''), min: 10, wid: w.id }); });
+      if (w.last && w.last.on === today()) { put(today(), { id: 'u:' + w.id, subj: 'review', of: w.subj, unit: w.unit, k: w.k, l: w.l, p: w.p, title: w.src + ' 다시 풀기', detail: '', min: 10, wid: w.id, fin: true }); return; }
+      if (w.next) put(w.next < today() ? today() : w.next, { id: 'w:' + w.id + ':' + w.step, subj: 'review', of: w.subj, unit: w.unit, k: w.k, l: w.l, p: w.p, title: w.src + ' 다시 풀기', detail: (w.step + 1) + '번째 복습 · 원인: ' + w.cause + (w.memo ? ' · ' + w.memo : ''), min: 10, wid: w.id }); });
     Object.keys(base).forEach(function (d) { base[d].forEach(function (t) { put(S.moved[t.id] || d, t); }); });
     S.custom.forEach(function (c) { put(S.moved[c.id] || c.date, { id: c.id, subj: c.subj, unit: '', title: c.title, detail: '', min: c.min, custom: true }); });
     return (plan = { days: out, at: at });
@@ -88,7 +95,7 @@
   /* ---------- 할 일 한 줄 ---------- */
   function row(t, opt) {
     opt = opt || {};
-    var d = done(t), sub = t.of || t.subj, link = t.k ? url('killer', 'killer-' + t.k) : t.unit && D.units[sub] ? url(sub, sub + '-' + t.unit) : '';
+    var d = done(t), sub = t.of || t.subj, link = t.k ? url('killer', 'killer-' + t.k) : t.p ? url('past', 'past-' + t.p) : t.l ? url('lesson', 'lesson-' + t.l) : t.unit && D.units[sub] ? url(sub, sub + '-' + t.unit) : '';
     var extra = '';
     if (t.weak && !opt.small) {
       var w = weakList().filter(function (x) { return x.subj === t.subj; });
@@ -96,13 +103,13 @@
     }
     var acts = '';
     if (!opt.small && !d) {
-      if (link) acts += '<a href="' + link + '">' + (t.k ? '킬러 세트 열기' : '핵심 정리 보기') + '</a>';
+      if (link) acts += '<a href="' + link + '">' + (t.k ? '킬러 세트 열기' : t.p ? '기출 보기' : t.l ? '강의 열기' : '핵심 정리 보기') + '</a>';
       if (t.wid) acts += '<button type="button" data-act="again" data-id="' + esc(t.wid) + '">또 틀렸어요</button>';
       else acts += '<button type="button" data-act="' + (opt.missed ? 'today' : 'next') + '" data-id="' + esc(t.id) + '">' + (opt.missed ? '오늘로 옮기기' : '다음 날로') + '</button>';
       if (opt.missed) acts += '<button type="button" data-act="skip" data-id="' + esc(t.id) + '">넘기기</button>';
       if (t.custom) acts += '<button type="button" data-act="del" data-id="' + esc(t.id) + '">지우기</button>';
     }
-    return '<li class="task s-' + t.subj + (d ? ' is-done' : '') + '"><label><input type="checkbox" data-check="' + esc(t.id) + '"' + (d ? ' checked' : '') + '><span class="sun" aria-hidden="true"></span><span class="t-main"><span class="t-sub">' + (t.k && !t.wid ? '킬러' : GROUP[t.unit] && t.subj === 'math' ? GROUP[t.unit] : SUBJ[t.subj]) + '</span><span class="t-title">' + esc(t.title) + '</span></span><span class="t-min">' + t.min + '분</span></label>' +
+    return '<li class="task s-' + t.subj + (d ? ' is-done' : '') + '"><label><input type="checkbox" data-check="' + esc(t.id) + '"' + (d ? ' checked' : '') + '><span class="sun" aria-hidden="true"></span><span class="t-main"><span class="t-sub">' + (t.k && !t.wid ? '킬러' : GROUP[t.unit] && t.subj === 'math' ? GROUP[t.unit] : SUBJ[t.subj]) + '</span>' + (link ? '<a class="t-title" href="' + link + '">' + esc(t.title) + '</a>' : '<span class="t-title">' + esc(t.title) + '</span>') + '</span><span class="t-min">' + t.min + '분</span></label>' +
       (opt.small ? '' : (t.detail && !d ? '<p class="t-det">' + esc(t.detail) + '</p>' : '') + (d ? '' : extra) + (acts ? '<div class="t-act">' + acts + '</div>' : '')) + '</li>';
   }
   function list(ts, opt) { return '<ul class="tasks">' + ts.filter(function (t) { return !skipped(t); }).map(function (t) { return row(t, opt); }).join('') + '</ul>'; }
@@ -162,7 +169,7 @@
   function vWrong() {
     var act = S.wrong.filter(function (w) { return w.next; }).sort(function (a, b) { return a.next < b.next ? -1 : 1; }), fin = S.wrong.filter(function (w) { return !w.next; });
     var cnt = CAUSES.map(function (c) { return [c, S.wrong.filter(function (w) { return w.cause === c; }).length]; });
-    var item = function (w) { return '<li class="s-' + w.subj + '"><div><span class="t-sub">' + (w.k ? '킬러' : GROUP[w.unit] || SUBJ[w.subj]) + '</span><b>' + esc(w.src) + '</b><p>' + w.cause + (w.memo ? ' · ' + esc(w.memo) : '') + '</p><p class="nx">' + (w.next ? '복습 ' + w.step + '/3 · 다음 ' + short(w.next) : '졸업했어요') + '</p></div><button type="button" class="btn btn-s" data-act="wdel" data-id="' + esc(w.id) + '">지우기</button></li>'; };
+    var item = function (w) { return '<li class="s-' + w.subj + '"><div><span class="t-sub">' + (w.k ? '킬러' : w.p ? '기출' : GROUP[w.unit] || SUBJ[w.subj]) + '</span><b>' + esc(w.src) + '</b><p>' + w.cause + (w.memo ? ' · ' + esc(w.memo) : '') + '</p><p class="nx">' + (w.next ? '복습 ' + w.step + '/3 · 다음 ' + short(w.next) : '졸업했어요') + '</p></div><button type="button" class="btn btn-s" data-act="wdel" data-id="' + esc(w.id) + '">지우기</button></li>'; };
     return '<h2>오답 노트</h2><p class="note">넣으면 3일, 14일, 42일 뒤에 하루 할 일로 다시 나와요. 세 번 모두 맞히면 졸업이에요.</p>' +
       '<form class="wform" data-form="wrong"><label>틀린 까닭<select name="cause">' + CAUSES.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '</select></label><label class="grow">문제<input name="src" maxlength="80" required placeholder="예: 2027 수능 21번"></label><label class="grow">메모<input name="memo" maxlength="300" placeholder="예: 아래끝을 대입할 때 부호를 빠뜨림"></label><button class="btn">오답 노트에 넣기</button></form>' +
       (S.wrong.length ? '<ul class="causes">' + cnt.map(function (c) { return '<li><b>' + c[1] + '</b>' + c[0] + '</li>'; }).join('') + '</ul>' : '') +
@@ -212,7 +219,7 @@
   function renderPages() {
     var t = today(), n = P.diff(t, P.EXAM), el;
     $$('[data-dday-short]').forEach(function (e) { e.textContent = n > 0 ? 'D-' + n : n === 0 ? 'D-DAY' : ''; });
-    renderKiller();
+    renderKiller(); renderLessons(); renderPast();
     if ((el = $('[data-dday]'))) {
       el.textContent = n > 0 ? n + '일' : n === 0 ? '오늘' : '끝';
       $('[data-dday-label]').textContent = n > 0 ? '수능까지' : n === 0 ? '수능 날이에요' : '2028학년도 수능이';
@@ -265,20 +272,95 @@
 
   /* 앱: 주소의 #이름에 맞는 화면만 보임 */
   function route(top) {
-    if (!APP) { if (view) renderPlanner(); else openUnit(); return; }
-    var h = location.hash.slice(1), one = h.split('-')[0], pg = D.units[one] || one === 'killer' ? one : /^(today|week|all|wrong|set)(-|$)/.test(h) ? 'planner' : 'home';
+    if (!APP) { if (view) renderPlanner(); else if ($('[data-lesson]')) showLesson(location.hash.slice(8)); else if ($('[data-past]')) showPast(location.hash.slice(6)); else openUnit(); return; }
+    var h = location.hash.slice(1), one = h.split('-')[0], pg = D.units[one] || one === 'killer' || one === 'past' ? one : one === 'lesson' && LES[h.slice(7)] ? 'lesson' : /^(today|week|all|wrong|set)(-|$)/.test(h) ? 'planner' : 'home';
     $$('[data-page]').forEach(function (x) { x.hidden = x.getAttribute('data-page') !== pg; });
-    $$('.menu a').forEach(function (x) { if (x.getAttribute('href') === (pg === 'planner' ? '#today' : '#' + pg)) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+    $$('.menu a').forEach(function (x) { if (x.getAttribute('href') === (pg === 'planner' ? '#today' : pg === 'lesson' ? '#math' : '#' + pg)) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
     if (pg === 'planner') renderPlanner();
-    math($('[data-page="' + pg + '"]'));
+    if (pg === 'lesson') showLesson(h.slice(7)); else if (pg === 'past') { if (top) window.scrollTo(0, 0); showPast(h.slice(5)); return; } else math($('[data-page="' + pg + '"]'));
     if (top) window.scrollTo(0, 0);
     openUnit();
+  }
+  /* ---------- 평가원 기출 ---------- */
+  var pastAt = '', CIR = ['', '①', '②', '③', '④', '⑤'], UT = {};
+  D.units.math.forEach(function (u) { UT[u.id] = u.title; });
+  var pans = function (e, n) { var a = e.ans[n - 1]; return n < 16 || n > 22 && n < 29 ? CIR[a] : String(a); };
+  function pscore(e) { var m = S.past[e.id] || {}, r = { n: 0, o: 0, s: 0 }; D.pts.forEach(function (p, i) { var v = m[i + 1]; if (v) r.n++; if (v === 'o') { r.o++; r.s += p; } }); return r; }
+  var psay = function (r) { return r.n === 30 ? r.s + '점' : r.n ? r.n + '/30' : '아직'; };
+  /* 한 문항 채점. 틀리면 오답 노트에도 넣음 */
+  function pmark(e, n, v) {
+    var m = S.past[e.id] = Object.assign({}, S.past[e.id]), key = e.id + '-' + n;
+    if (v) m[n] = v; else delete m[n];
+    if (!Object.keys(m).length) delete S.past[e.id];
+    if (v !== 'x' || S.wrong.some(function (w) { return w.p === key && w.next; })) return 0;
+    addWrong({ subj: 'math', unit: e.q[n] ? e.q[n][0] : '', p: key, src: e.t + ' ' + n + '번', cause: '발상', memo: '' }); return 1;
+  }
+  function pbtn(e, n) {
+    var v = (S.past[e.id] || {})[n], b = function (x, t) { return '<button type="button" data-v="' + x + '" aria-pressed="' + (v === x) + '">' + t + '</button>'; };
+    return '<div class="mark" role="group" aria-label="' + n + '번 채점" data-pmark="' + e.id + '" data-n="' + n + '">' + b('o', '맞혔어요') + b('x', '틀렸어요') + '</div>';
+  }
+  function pitem(e, n, named) {
+    var q = e.q[n], set = KSET[q[3]];
+    return '<li class="pq" id="past-' + e.id + '-' + n + '"><p class="pq-h"><b>' + (named ? '<a href="' + url('past', 'past-' + e.id + '-' + n) + '">' + e.t + ' ' + n + '번</a>' : n + '번') + '</b>' + (named ? '' : '<span>' + UT[q[0]] + '</span>') + '</p><p>' + esc(q[1]) + '</p>' +
+      (q[2] ? '<details class="ans hint" data-k="h' + e.id + n + '"><summary>첫 단계 힌트</summary><p>' + esc(q[2]) + '</p></details>' : '') +
+      '<details class="ans" data-k="a' + e.id + n + '"><summary>정답 보기</summary><p class="ans-a"><b>답</b> ' + pans(e, n) + '</p></details>' +
+      (set ? '<a class="pq-k" href="' + url('killer', 'killer-' + set.id) + '">킬러 세트: ' + esc(set.title) + '</a>' : '') + pbtn(e, n) + '</li>';
+  }
+  function pList() {
+    var ys = [], h = '<section class="psec"><h2>시험 고르기</h2><table class="pgrid"><thead><tr><th scope="col">학년도</th><th scope="col">6월</th><th scope="col">9월</th><th scope="col">수능</th></tr></thead><tbody>';
+    D.past.forEach(function (e) { if (ys.indexOf(e.y) < 0) ys.push(e.y); });
+    ys.forEach(function (y) { h += '<tr><th scope="row">' + y + '</th>' + D.past.filter(function (e) { return e.y === y; }).map(function (e) { var r = pscore(e); return '<td><a href="' + url('past', 'past-' + e.id) + '" aria-label="' + e.t + ', ' + (r.n ? psay(r) : '아직 채점하지 않음') + '"' + (r.n ? ' class="on"' : '') + '>' + psay(r) + '</a></td>'; }).join('') + '</tr>'; });
+    h += '</tbody></table></section><section class="psec"><h2>단원별 4점 문항</h2><ol class="rows">';
+    D.units.math.forEach(function (u) {
+      var c = 0, n = 0, o = 0;
+      D.past.forEach(function (e) { for (var i in e.q) if (e.q[i][0] === u.id) { c++; var v = (S.past[e.id] || {})[i]; if (v) n++; if (v === 'o') o++; } });
+      h += '<li class="s-math"><a href="' + url('past', 'past-u-' + u.id) + '"><span class="row-n">' + u.title + '</span><span class="row-d">' + u.group + ' · ' + c + '문항</span><span class="row-p">' + (n ? '정답률 ' + Math.round(o / n * 100) + '%' : '아직') + '</span></a></li>';
+    });
+    return h + '</ol></section>';
+  }
+  function pUnit(u) {
+    var h = '<p class="back"><a class="link" href="' + url('past', 'past') + '">기출 목록</a></p><h2>' + UT[u] + ' 4점 문항</h2><p class="note">최근 시험부터 있어요. 구조만 보고 풀이의 첫 줄을 말해 본 뒤 시험지에서 풀어 보세요.</p><ol class="plist">';
+    D.past.slice().sort(function (a, b) { return b.y - a.y || D.past.indexOf(b) - D.past.indexOf(a); }).forEach(function (e) { for (var n in e.q) if (e.q[n][0] === u) h += pitem(e, +n, true); });
+    return h + '</ol>';
+  }
+  function pExam(e) {
+    var r = pscore(e), four = function (a, b) { return Object.keys(e.q).filter(function (n) { return +n >= a && +n <= b; }).map(function (n) { return pitem(e, +n); }).join(''); };
+    var btn = function (l, t, c) { return l ? '<a class="btn' + (c || ' btn-line') + '" href="' + esc(l) + '" target="_blank" rel="noopener">' + t + '</a>' : ''; };
+    var h = '<p class="back"><a class="link" href="' + url('past', 'past') + '">기출 목록</a></p><h2>' + e.t + '</h2><p class="pscore">' + (r.n ? (r.n === 30 ? '<b>' + r.s + '점</b> ' : '<b>' + r.n + '/30</b> 채점 · ') + '맞힘 ' + r.o + ' · 틀림 ' + (r.n - r.o) : '100분을 재고 푼 뒤 답을 넣어 주세요.') + '</p>' +
+      '<div class="btns">' + btn(e.paper, '시험지 열기', ' ') + btn(e.key, /hsj/.test(e.key) ? '정답·해설 열기' : '정답표 열기') + btn(e.sol, '풀이 열기') + '</div>' +
+      '<details class="addbox pgrade" data-k="g' + e.id + '"><summary>답 넣고 한 번에 채점</summary><form data-form="past" data-ex="' + e.id + '"><p class="note">선다형은 번호(1~5), 단답형은 수를 넣어요. 빈칸은 채점하지 않아요. 확률과 통계를 고른 시험지 기준이에요.</p><div class="pin">' +
+      D.pts.map(function (p, i) { var n = i + 1; return '<label><span>' + n + '</span><input name="a' + n + '" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" autocomplete="off" aria-label="' + n + '번 답"></label>'; }).join('') + '</div><button class="btn">채점하기</button></form></details>';
+    h += '<h3>공통 4점 문항</h3><ol class="plist">' + four(1, 22) + '</ol><h3>확률과 통계 4점 문항</h3><ol class="plist">' + four(23, 30) + '</ol>';
+    h += '<details class="addbox" data-k="s' + e.id + '"><summary>2점·3점 문항 정답과 채점</summary><ol class="pshort">' + D.pts.map(function (p, i) { var n = i + 1; return p === 4 ? '' : '<li><b>' + n + '번</b><span>' + pans(e, n) + '</span>' + pbtn(e, n) + '</li>'; }).join('') + '</ol></details>';
+    return h;
+  }
+  function renderPast() {
+    var el = $('[data-past]'); if (!el || !D.past || APP && !/^#past(-|$)/.test(location.hash)) return;
+    var open = {}, val = {}, at = document.activeElement, f = at && el.contains(at) ? at.name || '' : '', ids = pastAt.replace(/-\d+$/, '');
+    if (!EX[ids]) ids = pastAt;
+    if (el._at === ids) { $$('details[data-k]', el).forEach(function (d) { if (d.open) open[d.getAttribute('data-k')] = 1; }); $$('input', el).forEach(function (i) { val[i.name] = i.value; }); }
+    el.innerHTML = EX[ids] ? pExam(EX[ids]) : /^u-/.test(ids) && UT[ids.slice(2)] ? pUnit(ids.slice(2)) : pList();
+    el._at = ids;
+    var lede = $('.lede', el.parentNode); if (lede) lede.hidden = !/pgrid/.test(el.innerHTML);
+    $$('details[data-k]', el).forEach(function (d) { if (open[d.getAttribute('data-k')]) d.open = true; });
+    $$('input', el).forEach(function (i) { if (val[i.name]) i.value = val[i.name]; });
+    if (f) { var b = $('[name="' + f + '"]', el); if (b) b.focus(); }
+  }
+  function showPast(h) { pastAt = h; renderPast(); var q = /-\d+$/.test(h) && EX[h.replace(/-\d+$/, '')] && document.getElementById('past-' + h); if (q) q.scrollIntoView(); }
+
+  /* 하루 강의: 하나만 보임 */
+  function showLesson(id) { if (!LES[id]) id = D.lessons[0].id; $$('[data-lesson]').forEach(function (x) { x.hidden = x.getAttribute('data-lesson') !== id; }); math($('[data-lesson="' + id + '"]')); renderLessons(); if (!APP) window.scrollTo(0, 0); }
+  /* 강의가 들어 있는 할 일 */
+  function lessonTask(id) { var a = all().at; for (var k in a) if (a[k].l === id && !a[k].wid) return a[k]; return null; }
+  function renderLessons() {
+    $$('[data-l-mark]').forEach(function (m) { var t = lessonTask(m.getAttribute('data-l-mark')); m.textContent = t && done(t) ? '끝냈어요' : t ? short(t.date) : ''; });
+    $$('[data-l-done]').forEach(function (b) { var t = lessonTask(b.getAttribute('data-l-done')), d = t && done(t); b.hidden = !t; b.textContent = d ? '끝냈어요. 누르면 취소해요' : '다 했어요, 일정에 체크하기'; b.setAttribute('aria-pressed', String(!!d)); });
   }
   /* 수식은 처음 보는 화면만 그림 */
   function math(el) {
     if (!el || el._math || !window.renderMathInElement) return;
     el._math = true;
-    window.renderMathInElement(el, { delimiters: [{ left: '$', right: '$', display: false }], throwOnError: false });
+    window.renderMathInElement(el, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false });
   }
 
   /* 화면 안에서 묻기 */
@@ -327,6 +409,12 @@
   document.addEventListener('submit', function (e) {
     var f = e.target, k = f.getAttribute('data-form'); if (!k) return; e.preventDefault();
     if (k === 'custom') { var v = f.title.value; v = f.elements.title.value.trim(); if (!v) return; S.custom.push({ id: uid('c'), date: f.getAttribute('data-d'), subj: 'etc', title: v, min: +f.elements.min.value || 30 }); save(); render(); say('할 일을 넣었어요'); }
+    if (k === 'past') {
+      var ex = EX[f.getAttribute('data-ex')], cnt = 0, add = 0, ok = 0;
+      for (var q = 1; q <= 30; q++) { var an = f.elements['a' + q].value.trim(); if (!an) continue; cnt++; var good = +an === ex.ans[q - 1]; if (good) ok++; add += pmark(ex, q, good ? 'o' : 'x'); }
+      if (!cnt) { ask('답을 하나 이상 넣어 주세요.'); return; }
+      f.reset(); f.closest('details').open = false; save(); render(); window.scrollTo(0, 0); ask(cnt + '문항 중 ' + ok + '문항을 맞혔어요.' + (pscore(ex).n === 30 ? ' 점수는 ' + pscore(ex).s + '점이에요.' : '') + (add ? ' 틀린 ' + add + '문항은 오답 노트에 넣었고 3일 뒤에 다시 나와요.' : '')); return;
+    }
     if (k === 'wrong') { var s = f.elements.src.value.trim(); if (!s) return; addWrong({ subj: 'math', unit: '', src: s, cause: f.elements.cause.value, memo: f.elements.memo.value.trim() }); render(); say('오답 노트에 넣었어요'); }
   });
   document.addEventListener('click', function (e) {
@@ -340,7 +428,15 @@
       if (mv === 'x' && was !== 'x' && !S.wrong.some(function (w) { return w.k === kid && w.src === src && w.next; })) { addWrong({ subj: 'math', unit: '', k: kid, src: src, cause: '발상', memo: '' }); say('오답 노트에도 넣었어요. 3일 뒤에 다시 나와요'); } else save();
       renderPages(); return;
     }
-    if (b.hasAttribute('data-wrong-add')) { addWrong({ subj: b.getAttribute('data-subj'), unit: b.getAttribute('data-unit'), src: b.getAttribute('data-src'), cause: '개념', memo: '' }); b.textContent = '넣었어요. 3일 뒤에 다시 만나요'; b.disabled = true; return; }
+    g = b.closest('[data-pmark]');
+    if (g) {
+      var pe = EX[g.getAttribute('data-pmark')], pq = +g.getAttribute('data-n'), pv = b.getAttribute('data-v'), sel = '[data-pmark="' + pe.id + '"][data-n="' + pq + '"] [data-v=' + pv + ']';
+      var put = pmark(pe, pq, (S.past[pe.id] || {})[pq] === pv ? '' : pv); save(); renderPages(); if (put) say('오답 노트에도 넣었어요. 3일 뒤에 다시 나와요');
+      var back = $(sel); if (back) back.focus({ preventScroll: true }); return;
+    }
+    if (b.hasAttribute('data-wrong-add')) { addWrong({ subj: b.getAttribute('data-subj'), unit: b.getAttribute('data-unit'), l: b.getAttribute('data-l') || '', src: b.getAttribute('data-src'), cause: '개념', memo: '' }); b.textContent = '넣었어요. 3일 뒤에 다시 만나요'; b.disabled = true; return; }
+    if (b.hasAttribute('data-jump')) { document.getElementById(b.getAttribute('data-jump')).scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); return; }
+    if (b.hasAttribute('data-l-done')) { var lt = lessonTask(b.getAttribute('data-l-done')); if (lt) { if (done(lt)) delete S.done[lt.id]; else S.done[lt.id] = today(); save(); render(); say(done(lt) ? '일정에 체크했어요' : '체크를 취소했어요'); } return; }
     var a = b.getAttribute('data-act'), id = b.getAttribute('data-id'); if (!a) return;
     if (a === 'next') { S.moved[id] = nextStudy(focusDay); say('다음 공부하는 날로 옮겼어요'); }
     else if (a === 'again') S.wrong.forEach(function (w) { if (w.id === id) { w.date = today(); w.step = 0; w.next = P.add(today(), GAPS[0]); w.last = null; say('3일 뒤부터 다시 복습해요'); } });
@@ -374,5 +470,5 @@
     if (window.claude && window.claude.use) window.claude.use('downloads').then(function (d) { files = d; if (d && hash().tab === 'set' && !typing()) renderPlanner(); }, function () {});
     route();
   }
-  window.addEventListener('load', function () { if (APP) route(); else { math($('#main')); openUnit(); } });
+  window.addEventListener('load', function () { if (APP) route(); else { if ($('[data-lesson],[data-past]')) route(); else math($('#main')); openUnit(); } });
 })();
