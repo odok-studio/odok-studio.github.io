@@ -204,6 +204,14 @@ form input::placeholder{color:var(--hold)}
 .gate form,.gate .card{display:grid;gap:16px;width:min(380px,100%)}
 .gate h1{font-size:26px;text-align:center}
 .gate .btn{width:100%}
+.gate h2{font-size:21px;text-align:center}
+.gate [hidden]{display:none!important}
+.gate .ck{align-items:flex-start;min-height:44px;padding-top:8px;font-size:16px}
+.gate .ck input{flex:none;margin-top:3px}
+.gate .ck+.ck{margin-top:-14px}
+.gate .addbox{margin:-6px 0 0}
+.gate .addbox ul{padding-bottom:12px;font-size:16px}
+.swap{min-height:44px;border:none;background:none;font:600 16px var(--head);color:var(--ink);text-decoration:underline;text-decoration-color:var(--sage-deep);text-underline-offset:4px;cursor:pointer}
 .gate .bad{min-height:27px;font-size:16px;color:var(--korean);text-align:center}
 .gate .small{max-width:26em;color:var(--muted);font-size:16px;text-align:center}
 .sync-bar{margin:0;padding:10px 16px;background:var(--warm);font-size:16px;text-align:center}

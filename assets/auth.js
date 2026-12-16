@@ -6,16 +6,20 @@
   var V = document.documentElement.getAttribute('data-v'), CACHE = 'odok-content', WHO = 'odok-user';
   var $ = function (s) { return document.querySelector(s); };
   var sb = window.supabase.createClient(URL_, KEY, { auth: { storageKey: 'odok-login', detectSessionInUrl: false } });
-  var gate = $('[data-gate]'), form = $('[data-login]'), msg = $('[data-login-msg]'), btn = $('[data-login] button'), started = false;
+  var gate = $('[data-gate]'), form = $('[data-login]'), msg = $('[data-login-msg]'), btn = $('[data-login] .btn'), join = $('[data-join]'), joinBtn = $('[data-join] .btn'), sentTo = '', started = false;
   var ls = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del: function (k) { try { localStorage.removeItem(k); } catch (e) {} } };
 
   function show(state, text) {
     gate.hidden = false;
     form.hidden = state !== 'form';
+    join.hidden = state !== 'join';
+    $('[data-sent]').hidden = state !== 'sent';
     $('[data-wait]').hidden = state !== 'wait';
     $('[data-not-member]').hidden = state !== 'stranger';
+    $('[data-gate] h1').textContent = state === 'join' ? '회원가입' : '수능 공부';
     msg.textContent = text || '';
     if (state === 'form') { btn.disabled = false; btn.textContent = '로그인'; }
+    if (state === 'join') { joinBtn.disabled = false; joinBtn.textContent = '가입하기'; }
   }
   function wipe() { ['odok-study-v1', 'odok-study-v1-unsent', CACHE, WHO].forEach(ls.del); }
   function bytes(b64) { return Uint8Array.from(atob(b64), function (c) { return c.charCodeAt(0); }); }
@@ -86,7 +90,7 @@
     var cached = ls.get(WHO) === user.id ? ls.get(CACHE) : null;
     var slow = function () { return start(user, JSON.parse(cached)); };   // 인터넷이 없거나 느리면 지난번에 받은 내용으로 엶
     if (cached && !navigator.onLine) return slow();
-    if (cached) setTimeout(function () { if (!started && !gate.hidden && form.hidden && $('[data-not-member]').hidden) slow(); }, 4000);
+    if (cached) setTimeout(function () { if (!started && !$('[data-wait]').hidden) slow(); }, 4000);
     return sb.from('study_keys').select('secret').eq('id', 'content').then(function (r) {
       if (r.error) throw r.error;
       if (!r.data.length) { ls.del(CACHE); show('stranger'); $('[data-me]').textContent = user.email; return; }
@@ -104,15 +108,43 @@
     sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value }).then(function (r) {
       if (r.error) {
         var c = r.error.code, s = r.error.status;
-        show('form', c === 'invalid_credentials' ? '이메일이나 비밀번호가 맞지 않아요.' : c === 'email_not_confirmed' ? '아직 확인되지 않은 이메일이에요.' : s === 429 ? '너무 여러 번 시도했어요. 잠시 뒤에 다시 해 주세요.' : '지금은 로그인할 수 없어요. 잠시 뒤에 다시 시도해 주세요.');
+        show('form', c === 'invalid_credentials' ? '이메일이나 비밀번호가 맞지 않아요.' : c === 'email_not_confirmed' ? '메일로 보낸 링크를 먼저 눌러 주세요.' : s === 429 ? '너무 여러 번 시도했어요. 잠시 뒤에 다시 해 주세요.' : '지금은 로그인할 수 없어요. 잠시 뒤에 다시 시도해 주세요.');
         return;
       }
       f.password.value = ''; enter(r.data.user);
     });
   });
+  /* 회원가입 */
+  var HOME = 'https://www.odokstudio.com/';
+  function why(e) {
+    var c = e.code, s = e.status;
+    return c === 'user_already_exists' || c === 'email_exists' ? '이미 가입한 이메일이에요. 로그인해 주세요.' : c === 'weak_password' ? '비밀번호가 너무 쉬워요. 더 길게 만들어 주세요.' : c === 'email_address_invalid' || c === 'validation_failed' ? '이메일 주소를 다시 확인해 주세요.' :
+      c === 'signup_disabled' || c === 'email_provider_disabled' || c === 'email_address_not_authorized' ? '지금은 새 가입을 받지 않아요.' : s === 429 ? '메일을 너무 자주 보냈어요. 한 시간쯤 뒤에 다시 해 주세요.' : '지금은 가입할 수 없어요. 잠시 뒤에 다시 시도해 주세요.';
+  }
+  join.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = join.elements, mail = f.email.value.trim();
+    if (f.password.value !== f.again.value) { msg.textContent = '비밀번호 두 개가 서로 달라요.'; f.again.focus(); return; }
+    joinBtn.disabled = true; joinBtn.textContent = '가입하는 중'; msg.textContent = '';
+    sb.auth.signUp({ email: mail, password: f.password.value, options: { emailRedirectTo: HOME, data: { consent_version: '2026-12-16' } } }).then(function (r) {
+      if (r.error) { show('join', why(r.error)); return; }
+      f.password.value = f.again.value = '';
+      if (r.data.session) { enter(r.data.user); return; }
+      sentTo = mail; $('[data-sent-to]').textContent = mail; form.elements.email.value = mail; show('sent');
+    });
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-go')) { var to = b.getAttribute('data-go'), from = (to === 'join' ? form : join).elements.email.value; if (from) (to === 'join' ? join : form).elements.email.value = from; show(to); }
+    if (b.hasAttribute('data-resend')) { b.disabled = true; sb.auth.resend({ type: 'signup', email: sentTo, options: { emailRedirectTo: HOME } }).then(function (r) { b.disabled = false; msg.textContent = r.error ? why(r.error) : '다시 보냈어요. 스팸함도 확인해 주세요.'; }); }
+    if (b.hasAttribute('data-again')) sb.auth.getSession().then(function (r) { if (r.data.session) enter(r.data.session.user); else show('form'); });
+  });
   document.addEventListener('click', function (e) { if (e.target.closest('[data-leave]')) sb.auth.signOut({ scope: 'local' }).then(function () { wipe(); location.replace('/'); }); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
 
+  /* 확인 메일의 링크로 돌아왔을 때: 주소에 붙은 값은 쓰지 않고 바로 지움 */
+  var back = /[#&?](access_token|error_code|error|type)=/.test(location.hash + location.search), failed = /error/.test(location.hash + location.search);
+  if (back) history.replaceState(null, '', '/');
   show('wait');
-  sb.auth.getSession().then(function (r) { var s = r.data && r.data.session; if (s) enter(s.user); else show('form'); }, function () { show('form'); });
+  sb.auth.getSession().then(function (r) { var s = r.data && r.data.session; if (s) enter(s.user); else show('form', !back ? '' : failed ? '링크가 만료됐거나 이미 쓴 링크예요. 로그인해 보고, 안 되면 다시 가입해 주세요.' : '이메일을 확인했어요. 이제 로그인해 주세요.'); }, function () { show('form'); });
 })();
