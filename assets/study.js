@@ -10,8 +10,8 @@
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
   var GAPS = [3, 14, 42], CAUSES = ['실수', '시간', '개념', '발상'];
-  var SUBJ = { review: '오답', etc: '기타' };
-  D.subjects.forEach(function (s) { SUBJ[s.id] = s.name; });
+  var SUBJ = { math: '수학', review: '오답', etc: '직접 넣은 일' }, GROUP = {};
+  D.units.math.forEach(function (u) { GROUP[u.id] = u.group; });
   var KSET = {}; D.killer.forEach(function (u) { KSET[u.id] = u; });
   var isDate = function (s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s); };
   var today = function () { return P.toStr(new Date()); };
@@ -24,9 +24,7 @@
     var s = fresh(), r = obj(raw), set = obj(r.set), k;
     if (isDate(r.since)) s.since = r.since;
     if ([0, 1, 2, 3, 4, 5, 6, 7].indexOf(set.rest) > -1) s.set.rest = set.rest;
-    if ([20, 30, 40, 60, 80].indexOf(set.min) > -1) s.set.min = set.min;
     if ([1, 3].indexOf(set.killer) > -1) s.set.killer = set.killer;
-    for (k in s.set.on) if (typeof obj(set.on)[k] === 'boolean') s.set.on[k] = set.on[k];
     for (k in obj(set.off)) if (isDate(k) && typeof set.off[k] === 'boolean') s.set.off[k] = set.off[k];
     for (k in obj(r.done)) if (r.done[k] === 'skip' || isDate(r.done[k])) s.done[k] = r.done[k];
     for (k in obj(r.moved)) if (isDate(r.moved[k])) s.moved[k] = r.moved[k];
@@ -77,7 +75,7 @@
   function nextStudy(d) { var n = P.add(d, 1); for (var i = 0; i < 30 && P.isOff(n, S.set); i++) n = P.add(n, 1); return n < P.EXAM ? n : d; }
   function weakList() {
     var out = [];
-    D.subjects.forEach(function (s) { D.units[s.id].forEach(function (u) { if (S.lv[s.id + '-' + u.id] === 1) out.push({ subj: s.id, id: u.id, title: u.title }); }); });
+    D.units.math.forEach(function (u) { if (S.lv['math-' + u.id] === 1) out.push({ subj: 'math', id: u.id, title: u.title }); });
     return out;
   }
 
@@ -94,7 +92,7 @@
     var extra = '';
     if (t.weak && !opt.small) {
       var w = weakList().filter(function (x) { return x.subj === t.subj; });
-      extra = w.length ? '<p class="t-weak">' + w.slice(0, 4).map(function (x) { return '<a href="' + url(x.subj, x.subj + '-' + x.id) + '">' + esc(x.title) + '</a>'; }).join(', ') + '</p>' : '<p class="t-weak">과목 페이지에서 단원마다 자신감을 표시하면 여기에 약한 단원이 나와요.</p>';
+      extra = w.length ? '<p class="t-weak">' + w.slice(0, 4).map(function (x) { return '<a href="' + url(x.subj, x.subj + '-' + x.id) + '">' + esc(x.title) + '</a>'; }).join(', ') + '</p>' : '<p class="t-weak">개념 화면에서 단원마다 자신감을 표시하면 여기에 약한 단원이 나와요.</p>';
     }
     var acts = '';
     if (!opt.small && !d) {
@@ -104,7 +102,7 @@
       if (opt.missed) acts += '<button type="button" data-act="skip" data-id="' + esc(t.id) + '">넘기기</button>';
       if (t.custom) acts += '<button type="button" data-act="del" data-id="' + esc(t.id) + '">지우기</button>';
     }
-    return '<li class="task s-' + t.subj + (d ? ' is-done' : '') + '"><label><input type="checkbox" data-check="' + esc(t.id) + '"' + (d ? ' checked' : '') + '><span class="sun" aria-hidden="true"></span><span class="t-main"><span class="t-sub">' + SUBJ[t.subj] + '</span><span class="t-title">' + esc(t.title) + '</span></span><span class="t-min">' + t.min + '분</span></label>' +
+    return '<li class="task s-' + t.subj + (d ? ' is-done' : '') + '"><label><input type="checkbox" data-check="' + esc(t.id) + '"' + (d ? ' checked' : '') + '><span class="sun" aria-hidden="true"></span><span class="t-main"><span class="t-sub">' + (t.k && !t.wid ? '킬러' : GROUP[t.unit] && t.subj === 'math' ? GROUP[t.unit] : SUBJ[t.subj]) + '</span><span class="t-title">' + esc(t.title) + '</span></span><span class="t-min">' + t.min + '분</span></label>' +
       (opt.small ? '' : (t.detail && !d ? '<p class="t-det">' + esc(t.detail) + '</p>' : '') + (d ? '' : extra) + (acts ? '<div class="t-act">' + acts + '</div>' : '')) + '</li>';
   }
   function list(ts, opt) { return '<ul class="tasks">' + ts.filter(function (t) { return !skipped(t); }).map(function (t) { return row(t, opt); }).join('') + '</ul>'; }
@@ -138,7 +136,7 @@
     if (l.length) h += '<div class="meter"><div class="bar"><i style="width:' + (total ? Math.round(fin / total * 100) : 0) + '%"></i></div><p>' + l.filter(done).length + '/' + l.length + '개 완료 · ' + mins(fin) + ' / ' + mins(total) + '</p></div>' + list(l);
     else h += '<p class="box">' + (off ? '쉬는 날이에요. 푹 쉬는 것도 계획이에요.' : '정해진 할 일이 없어요. 아래에서 직접 넣을 수 있어요.') + '</p>';
     h += '<div class="day-f"><button type="button" class="btn btn-line" data-act="off" data-d="' + d + '">' + (off ? '이 날 공부하기' : '이 날 쉬기') + '</button></div>';
-    h += '<details class="addbox"><summary>할 일 직접 넣기</summary><form data-form="custom" data-d="' + d + '"><label>과목<select name="subj">' + D.subjects.map(function (s) { return '<option value="' + s.id + '"' + (s.id === 'math' ? ' selected' : '') + '>' + s.name + '</option>'; }).join('') + '<option value="etc">기타</option></select></label><label class="grow">할 일<input name="title" maxlength="80" required></label><label>시간(분)<input name="min" type="number" inputmode="numeric" min="5" max="600" step="5" value="30" required></label><button class="btn">넣기</button></form></details>';
+    h += '<details class="addbox"><summary>할 일 직접 넣기</summary><form data-form="custom" data-d="' + d + '"><label class="grow">할 일<input name="title" maxlength="80" required></label><label>시간(분)<input name="min" type="number" inputmode="numeric" min="5" max="600" step="5" value="30" required></label><button class="btn">넣기</button></form></details>';
     return h;
   }
 
@@ -164,9 +162,9 @@
   function vWrong() {
     var act = S.wrong.filter(function (w) { return w.next; }).sort(function (a, b) { return a.next < b.next ? -1 : 1; }), fin = S.wrong.filter(function (w) { return !w.next; });
     var cnt = CAUSES.map(function (c) { return [c, S.wrong.filter(function (w) { return w.cause === c; }).length]; });
-    var item = function (w) { return '<li class="s-' + w.subj + '"><div><span class="t-sub">' + SUBJ[w.subj] + '</span><b>' + esc(w.src) + '</b><p>' + w.cause + (w.memo ? ' · ' + esc(w.memo) : '') + '</p><p class="nx">' + (w.next ? '복습 ' + w.step + '/3 · 다음 ' + short(w.next) : '졸업했어요') + '</p></div><button type="button" class="btn btn-s" data-act="wdel" data-id="' + esc(w.id) + '">지우기</button></li>'; };
+    var item = function (w) { return '<li class="s-' + w.subj + '"><div><span class="t-sub">' + (w.k ? '킬러' : GROUP[w.unit] || SUBJ[w.subj]) + '</span><b>' + esc(w.src) + '</b><p>' + w.cause + (w.memo ? ' · ' + esc(w.memo) : '') + '</p><p class="nx">' + (w.next ? '복습 ' + w.step + '/3 · 다음 ' + short(w.next) : '졸업했어요') + '</p></div><button type="button" class="btn btn-s" data-act="wdel" data-id="' + esc(w.id) + '">지우기</button></li>'; };
     return '<h2>오답 노트</h2><p class="note">넣으면 3일, 14일, 42일 뒤에 하루 할 일로 다시 나와요. 세 번 모두 맞히면 졸업이에요.</p>' +
-      '<form class="wform" data-form="wrong"><label>과목<select name="subj">' + D.subjects.map(function (s) { return '<option value="' + s.id + '"' + (s.id === 'math' ? ' selected' : '') + '>' + s.name + '</option>'; }).join('') + '</select></label><label>틀린 까닭<select name="cause">' + CAUSES.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '</select></label><label class="grow">문제<input name="src" maxlength="80" required placeholder="예: 2027 수능 21번"></label><label class="grow">메모<input name="memo" maxlength="300" placeholder="예: 아래끝을 대입할 때 부호를 빠뜨림"></label><button class="btn">오답 노트에 넣기</button></form>' +
+      '<form class="wform" data-form="wrong"><label>틀린 까닭<select name="cause">' + CAUSES.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '</select></label><label class="grow">문제<input name="src" maxlength="80" required placeholder="예: 2027 수능 21번"></label><label class="grow">메모<input name="memo" maxlength="300" placeholder="예: 아래끝을 대입할 때 부호를 빠뜨림"></label><button class="btn">오답 노트에 넣기</button></form>' +
       (S.wrong.length ? '<ul class="causes">' + cnt.map(function (c) { return '<li><b>' + c[1] + '</b>' + c[0] + '</li>'; }).join('') + '</ul>' : '') +
       (act.length ? '<h3>복습 중 ' + act.length + '개</h3><ul class="wlist">' + act.map(item).join('') + '</ul>' : '<p class="box">' + (fin.length ? '복습할 오답이 없어요.' : '아직 넣은 오답이 없어요. 첫 시험을 채점한 뒤 여기에 넣어 보세요.') + '</p>') +
       (fin.length ? '<details class="addbox"><summary>졸업한 문제 ' + fin.length + '개</summary><ul class="wlist">' + fin.map(item).join('') + '</ul></details>' : '');
@@ -175,8 +173,7 @@
   function vSet() {
     var s = S.set;
     return '<h2>설정</h2>' + (ME && ME.admin ? '<h3>회원 관리</h3><p class="note">승인한 사람만 공부 페이지를 볼 수 있어요.</p><div data-members><p class="empty">회원 목록을 불러오는 중이에요.</p></div>' : '') + '<form class="sform" data-form="set"><label>쉬는 요일<select name="rest">' + WD.map(function (w, i) { return '<option value="' + i + '"' + (s.rest === i ? ' selected' : '') + '>' + w + '요일</option>'; }).join('') + '<option value="7"' + (s.rest === 7 ? ' selected' : '') + '>쉬지 않음</option></select></label>' +
-      '<fieldset><legend>수학과 함께 공부할 과목</legend>' + ['korean', 'english', 'science', 'society'].map(function (k) { return '<label class="ck"><input type="checkbox" name="' + k + '"' + (s.on[k] ? ' checked' : '') + '>' + SUBJ[k] + '</label>'; }).join('') + '</fieldset>' +
-      '<label>이 과목들의 한 번 공부 시간<select name="min">' + [20, 30, 40, 60, 80].map(function (m) { return '<option value="' + m + '"' + (s.min === m ? ' selected' : '') + '>' + m + '분</option>'; }).join('') + '</select></label><label>킬러 실전개념<select name="killer"><option value="1"' + (s.killer === 1 ? ' selected' : '') + '>하루 한 세트 (과목을 돌아가며)</option><option value="3"' + (s.killer === 3 ? ' selected' : '') + '>하루 세 세트 (세 과목 모두)</option></select></label></form><p class="note">바꾸면 바로 일정에 반영돼요. 체크한 기록은 그대로 남아요.</p>' +
+      '<label>킬러 실전개념<select name="killer"><option value="1"' + (s.killer === 1 ? ' selected' : '') + '>하루 한 세트 (과목을 돌아가며)</option><option value="3"' + (s.killer === 3 ? ' selected' : '') + '>하루 세 세트 (세 과목 모두)</option></select></label></form><p class="note">바꾸면 바로 일정에 반영돼요. 체크한 기록은 그대로 남아요.</p>' +
       (ME ? '<h3>계정</h3><p>' + esc(ME.email) + '</p><div class="btns"><button type="button" class="btn btn-line" data-act="logout">로그아웃</button></div>' : '') +
       (APP ? '<h3>기록</h3><p>같은 ' + (ME ? '' : 'Claude ') + '계정으로 ' + (ME ? '로그인하면' : '열면') + ' 휴대폰과 컴퓨터에서 기록이 이어져요.</p><p class="note" data-sync></p><div class="btns">' + (files ? '<button type="button" class="btn btn-line" data-act="export">파일로도 저장</button>' : '') :
         '<h3>기록 옮기기</h3><p>기록은 지금 쓰는 브라우저에만 저장돼요. 다른 기기에서 이어서 하려면 파일로 저장한 뒤 그 기기에서 불러오세요. 불러오면 그 기기의 기록은 파일의 기록으로 바뀌어요.</p><div class="btns"><button type="button" class="btn" data-act="export">기록 파일로 저장</button>') +
@@ -220,14 +217,14 @@
       el.textContent = n > 0 ? n + '일' : n === 0 ? '오늘' : '끝';
       $('[data-dday-label]').textContent = n > 0 ? '수능까지' : n === 0 ? '수능 날이에요' : '2028학년도 수능이';
       var ph = P.phaseOf(D, t);
-      $('[data-phase-now]').innerHTML = t < P.START ? '공부는 12월 21일 월요일에 시작해요.<br>첫 주에는 수학 시험 세 번으로 약점을 찾아요.' : ph ? '지금은 <b>' + ph.name + '</b> 단계예요.<br>' + ph.what : '수고 많았어요.';
+      $('[data-phase-now]').innerHTML = t < P.START ? '공부는 12월 21일 월요일에 시작해요.<br>첫 주에는 시험 세 번으로 약점을 찾아요.' : ph ? '지금은 <b>' + ph.name + '</b> 단계예요.<br>' + ph.what : '수고 많았어요.';
       var d = clampDay(t), l = tasks(d).filter(function (x) { return !skipped(x); });
       $('[data-today-title]').textContent = t < P.START ? '첫날 할 일' : '오늘 할 일';
       $('[data-home-tasks]').innerHTML = l.length ? list(l, { small: true }) : '<p class="empty">' + (d === P.EXAM ? '잘 다녀오세요.' : '오늘은 쉬는 날이에요.') + '</p>';
       D.phases.forEach(function (p) { $('[data-suns="' + p.id + '"]').innerHTML = suns(p); $('[data-phase="' + p.id + '"]').classList.toggle('now', t >= p.from && t <= p.to); });
     }
     $$('[data-progress]').forEach(function (e) {
-      var k = e.getAttribute('data-progress'), us = D.units[k], ok = us.filter(function (u) { return S.lv[k + '-' + u.id] === 3; }).length;
+      var k = e.getAttribute('data-progress'), us = D.units.math.filter(function (u) { return u.group === k; }), ok = us.filter(function (u) { return S.lv['math-' + u.id] === 3; }).length;
       e.textContent = ok ? '자신 있음 ' + ok + '/' + us.length : '단원 ' + us.length + '개';
     });
     $$('[data-lv]').forEach(function (g) { var v = S.lv[g.getAttribute('data-lv')]; $$('button', g).forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-v') === v)); }); });
@@ -235,13 +232,13 @@
     $$('[data-subject-next]').forEach(function (el) {
       var k = el.getAttribute('data-subject-next'), out = [], x = clampDay(t);
       for (; x < P.EXAM && out.length < 3; x = P.add(x, 1)) tasks(x).forEach(function (q) { if (q.subj === k && !S.done[q.id] && out.length < 3) out.push(q); });
-      el.innerHTML = '<h2 class="h-s">다음 일정</h2>' + (out.length ? '<ul class="nexts">' + out.map(function (q) { return '<li><a href="' + url('planner', 'today-' + q.date) + '"><span>' + short(q.date) + '</span>' + esc(q.title) + '</a></li>'; }).join('') + '</ul>' : '<p class="empty">잡힌 일정이 없어요. 스케줄러 설정에서 이 과목을 켤 수 있어요.</p>');
+      el.innerHTML = '<h2 class="h-s">다음 일정</h2>' + (out.length ? '<ul class="nexts">' + out.map(function (q) { return '<li><a href="' + url('planner', 'today-' + q.date) + '"><span>' + short(q.date) + '</span>' + esc(q.title) + '</a></li>'; }).join('') + '</ul>' : '<p class="empty">남은 일정이 없어요.</p>');
     });
   }
   /* ---------- 킬러 세트: 채점과 정리 ---------- */
   var kdone = function (id) { var z = S.kn[id] || {}; return !!(z.q1 && z.q2 && z.q3 && z.n); };
   function renderKiller() {
-    $$('[data-killer-progress]').forEach(function (e) { var n = D.killer.filter(function (u) { return kdone(u.id); }).length; e.textContent = n ? n + '/' + D.killer.length + '세트 정리했어요' : '개념 하나에 문제 3개, 내 말로 정리하기'; });
+    $$('[data-killer-progress]').forEach(function (e) { var n = D.killer.filter(function (u) { return kdone(u.id); }).length; e.textContent = n ? n + '/' + D.killer.length + '세트 정리했어요' : '몸풀기, 킬러, 변형 문제를 차례로'; });
     if (!$('[data-kn]')) return;
     $$('[data-mark]').forEach(function (g) { var v = (S.kn[g.getAttribute('data-mark')] || {})['q' + g.getAttribute('data-n')]; $$('button', g).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === v)); }); });
     $$('[data-kn]').forEach(function (t) { if (t !== document.activeElement) t.value = (S.kn[t.getAttribute('data-kn')] || {}).n || ''; });
@@ -271,7 +268,7 @@
     if (!APP) { if (view) renderPlanner(); else openUnit(); return; }
     var h = location.hash.slice(1), one = h.split('-')[0], pg = D.units[one] || one === 'killer' ? one : /^(today|week|all|wrong|set)(-|$)/.test(h) ? 'planner' : 'home';
     $$('[data-page]').forEach(function (x) { x.hidden = x.getAttribute('data-page') !== pg; });
-    $$('.menu a').forEach(function (x) { if (x.getAttribute('href') === (pg === 'planner' ? '#today' : pg === 'killer' ? '#math' : '#' + pg)) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+    $$('.menu a').forEach(function (x) { if (x.getAttribute('href') === (pg === 'planner' ? '#today' : '#' + pg)) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
     if (pg === 'planner') renderPlanner();
     math($('[data-page="' + pg + '"]'));
     if (top) window.scrollTo(0, 0);
@@ -315,8 +312,7 @@
       return;
     }
     if (c.form && c.form.getAttribute('data-form') === 'set') {
-      var f = c.form; S.set.rest = +f.rest.value; S.set.min = +f.min.value; S.set.killer = +f.killer.value;
-      ['korean', 'english', 'science', 'society'].forEach(function (k) { S.set.on[k] = f[k].checked; });
+      var f = c.form; S.set.rest = +f.rest.value; S.set.killer = +f.killer.value;
       save(); say('일정에 반영했어요'); renderPages(); return;
     }
     if (c.hasAttribute && c.hasAttribute('data-import') && c.files[0]) {
@@ -330,8 +326,8 @@
   });
   document.addEventListener('submit', function (e) {
     var f = e.target, k = f.getAttribute('data-form'); if (!k) return; e.preventDefault();
-    if (k === 'custom') { var v = f.title.value; v = f.elements.title.value.trim(); if (!v) return; S.custom.push({ id: uid('c'), date: f.getAttribute('data-d'), subj: f.elements.subj.value, title: v, min: +f.elements.min.value || 30 }); save(); render(); say('할 일을 넣었어요'); }
-    if (k === 'wrong') { var s = f.elements.src.value.trim(); if (!s) return; addWrong({ subj: f.elements.subj.value, unit: '', src: s, cause: f.elements.cause.value, memo: f.elements.memo.value.trim() }); render(); say('오답 노트에 넣었어요'); }
+    if (k === 'custom') { var v = f.title.value; v = f.elements.title.value.trim(); if (!v) return; S.custom.push({ id: uid('c'), date: f.getAttribute('data-d'), subj: 'etc', title: v, min: +f.elements.min.value || 30 }); save(); render(); say('할 일을 넣었어요'); }
+    if (k === 'wrong') { var s = f.elements.src.value.trim(); if (!s) return; addWrong({ subj: 'math', unit: '', src: s, cause: f.elements.cause.value, memo: f.elements.memo.value.trim() }); render(); say('오답 노트에 넣었어요'); }
   });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
@@ -339,7 +335,7 @@
     if (g) { var key = g.getAttribute('data-lv'), v = +b.getAttribute('data-v'); if (S.lv[key] === v) delete S.lv[key]; else S.lv[key] = v; save(); renderPages(); return; }
     g = b.closest('[data-mark]');
     if (g) {
-      var kid = g.getAttribute('data-mark'), n = g.getAttribute('data-n'), mv = b.getAttribute('data-v'), was = (S.kn[kid] || {})['q' + n], src = KSET[kid].title + ' ' + n + '번';
+      var kid = g.getAttribute('data-mark'), n = g.getAttribute('data-n'), mv = b.getAttribute('data-v'), was = (S.kn[kid] || {})['q' + n], src = KSET[kid].title + ' ' + ['몸풀기', '킬러', '변형'][n - 1];
       kset(kid, 'q' + n, was === mv ? '' : mv);
       if (mv === 'x' && was !== 'x' && !S.wrong.some(function (w) { return w.k === kid && w.src === src && w.next; })) { addWrong({ subj: 'math', unit: '', k: kid, src: src, cause: '발상', memo: '' }); say('오답 노트에도 넣었어요. 3일 뒤에 다시 나와요'); } else save();
       renderPages(); return;
@@ -367,7 +363,7 @@
     save(); render();
   });
   window.addEventListener('hashchange', function () { route(true); });
-  function openUnit() { var el = location.hash && document.getElementById(location.hash.slice(1)); if (el && el.classList.contains('unit')) { el.open = true; el.scrollIntoView(); } }
+  function openUnit() { var el = location.hash && document.getElementById(location.hash.slice(1)); if (!el) return; if (el.classList.contains('unit')) el.open = true; if (el.matches('.unit,.grp')) el.scrollIntoView(); }
   /* 자정이 지나거나 다시 돌아왔을 때 날짜를 새로 고침 */
   var seen = today();
   document.addEventListener('visibilitychange', function () { if (!document.hidden && today() !== seen) { seen = today(); plan = null; render(); } });

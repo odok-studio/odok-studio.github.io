@@ -1,6 +1,6 @@
 # 오독 홈페이지
 
-www.odokstudio.com은 등록된 회원만 쓰는 수능 공부 페이지입니다.
+www.odokstudio.com은 등록된 회원만 쓰는 수능 수학 공부 페이지입니다.
 
 - 이 저장소에는 로그인 화면과 동작 코드만 있습니다. 단원 내용과 일정은 암호화한 `content.bin`에 있고, 로그인한 회원만 열 수 있습니다.
 - 회원 명단과 공부 기록은 Supabase 프로젝트 `odok-studio`에 있습니다(`study_members`, `study_docs`). 표마다 접근 규칙(RLS)이 있어 자기 기록만 읽고 쓸 수 있습니다.
